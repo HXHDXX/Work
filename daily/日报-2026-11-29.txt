@@ -1,0 +1,59 @@
+工作日报 2026-11-29（周日）
+================================================
+【今日概览】共 92 次提交，涉及 4 仓：
+主线：opencode-agora(44)、.dotfiles(30)、silicon-memory(12)、coding-gates(6)
+- 今日工作：全天高强度推进 opencode-agora 多 harness v3 收官弧线（F192–F227：agents-agora 1.0 更名、reqs 每条目一文件重构、core 净化、v2+SQLite 整栈删除、严格差分 145→0、approvals/审批闸/ledger/AGORA_HOME 更名）；穿插 silicon-memory 热记忆 LLM 复核四件套落地与 dsh/pi 三宿主接线、coding-gates review-loop bench 六用例建设与 ocr 软依赖探测提示、.dotfiles agent-experience 夜间治理。
+- 整体进度：opencode-agora F192–F225 已落 master（40 提交），F226 更名/F227 ledger 时序面在工作树待合（4 提交）；silicon-memory 四件套＋三宿主接线完成（12 提交全落 master）；coding-gates bench 首跑基线建立（6 提交）；.dotfiles 夜间治理批＋22 条 capture 全落。
+- 风险阻塞：无硬阻塞；F226/F227 尚未合入 master（工作树进行中）。
+- 明日重点：F226/F227 合并收口；agents-agora 1.0 发布检查单执行；输入法闪烁根因定位收口（本仓会话调研项）。
+------------------------------------------------
+【工作详录】
+一、agora 多 harness v3 收官弧线（opencode-agora 44 commits | 进行中——F192–F225 已落 master，F226/F227 工作树待合）
+- 目标：v3+git 唯一栈终态——v2/SQLite 退役、差异清零、审批与治理周边能力补齐，走向 agents-agora 1.0
+- 当日进展：
+  · 发布与 reqs 基建（凌晨，F192/F193）：agents-agora 1.0 更名＋README 双语重定位＋发布检查单（ae5d77f）；docs/reqs 合并友好形态——每条目一文件＋生成索引＋双代种子扫描（2f12ec6），随评审环 R1/R2 修复（regen 限域剥冲突标记、manifest 双层守卫、坏 UTF-8 点名，6512cb1）与终闸 B1/C1 修复（regen 缺 entries 拒写防静默清空、file 字段穿越拒，4a2bc9f）收口
+  · 净化与知识归档（F194/F195/F204）：core 跨运行时净化＋dsh/pi 双装载桥退役（099f69d）；httpstub 双面补录＋node spawn 失败终态化（716f2fe/4ba2d29）；多 harness 全弧知识入册 modules/multi-harness.md（7e713fa）；v3 测试覆盖矩阵与 v2 行为锚分类（9fc6443）
+  · v3 功能平移（F205–F215）：僵死梯后半段＋verify_infra 宽限兜底（cc876c5）；门并行＋门看门狗——仓级车道池/AGORA_GATE_MAX_CONCURRENT 旋钮/P0-1 pgid 分域收杀（c6d3668）；邮件三件＋F125 通知引用（0137ee7）；T16 approvals 服务本体＋git 对象族＋端点接线（46c0063，含评审环 R1/R2：root 请求者孤儿豁免、兄弟通知在线注入、未派发任务结构化 409）；F57 usage 经济投影（1265613）；F212 小项收口＋F99/F123 卫生搬家（4d86b2c）；F215 派生平铺视图 view/——journal 权威之上毫秒级 cat/grep 面（367cff5）＋checkpoint 失败模型三层化（397421a）＋门内 verify 首例弹回修复（2da2ff7）
+  · 差分收官硬门（F213，01a3b4d）：严格差分 145→0＋新能力场景/崩溃窗矩阵/真机 e2e/A 类锚
+  · 唯一栈切换（F216–F218，agora worker 协同）：dsh/pi 记忆拦截位探针——双探针实测＋对比报告＋跨仓交接（665e745，F217，含评审环 round1/round2 修复：emit 异常隔离、bigint 序列化、shapify 求值点隔离零逃逸）；v3+git 唯一栈 feat!——删除 v2 与 SQLite＋缺省写死（7ec0240，F218）；v3 切换指引面终态对齐——僵死梯语义/工具面 24 件分面/三宿主/view 路径与旧账本清扫（894b831，F216）
+  · 周边闸与治理（F219–F225）：v3 wiki_write 前缀守卫（791c7e7）；issue-agent 对接配方——external_branch 派发流/写闸正解/世代切换＋README 双语指路（8ab19bb，F220，含终闸勘误 1203188）；v3 缺省 deliverable 合流 managed——删 F163 强制 out_of_band 分叉（f959a94，F222）；重派/取消旧 worker 收割＋扫帚形态闸＋击杀前重验（6cd8ee1/f8bf7ec，F223）；索引 regen 服务端化——rebase 冲突按 regen 并集解（221ec13，F224，门端终态 regen 4c2199f）；危险工具审批闸（协议式）——写闸姊妹腿＋服务查询腿＋BOOT 协议（89bbdfa，F225）
+  · 工作树未并（F226/F227，深夜）：AGORA_HOME 缺省更名 .opencode-agora-plaza→.agents-agora-plaza＋验收措辞闭环（c0aabe3/3a5dddc，ccc564 工作树）；agora ledger 时序面——log 时间线/diff 版本字段级 diff＋skill 配方（1026e17，74da4f 工作树）
+- 当前结果：F192–F225 全部落 master；v3+git 唯一栈成立（v2/SQLite 已删）；严格差分清零；skills 侧 wiki_write 路径修复同步（11bfe42）
+- 产出依据：opencode-agora git log master（40 提交）＋ccc564/74da4f 工作树（4 提交未合）；commit 均带 Req: F19x–F22x trailer
+- 遗留与下一步：F226 更名与 F227 ledger 合并收口；agents-agora 1.0 发布检查单执行
+
+二、silicon-memory 热记忆 LLM 复核与三宿主接线（silicon-memory 12 commits | 已完成）
+- 目标：热记忆层大模型判断四件套落地（降噪、自动捕获、复核、夜间清删），dsh/pi 记忆适配器接通 F217 探针
+- 当日进展：
+  · 四件套设计与实施（a3a5310/360181e/d968c31/26dacb3/8bad009）：热记忆 LLM 判断四件套设计与实施计划文档→tool 源并入蒸馏队列（自动捕获全路经 LLM 判断）→夜扫 suspicious 池交蒸馏器 LLM 复核（report-only 默认）→重排判别指令场景化并开配置缝
+  · 复核闭环（68909c8/8e0e604）：LLM 复核接入 dream noise 相位——夜间 maintain --apply 自动清删；终闸三分册发现修复——n_ctx 溢出不熔断＋复核 prompt 剥模板 token＋llm_apply 严格布尔
+  · 归因与裁定归档（1893677/d79094a/26dacb3 回退）：场景指令回归归因——训练分布错位为主因、golden 噪声对噪声为次；重排默认指令回退官方模板（eval 数据裁定），记忆场景版经配置缝显式启用；归档 C-F1 用户裁定——升域判定维持模型执行
+  · dsh/pi 三宿主接线（704c7b9/1adf146/0320e97）：dsh/pi 记忆适配器吃 F217 探针接线；评审环 R1 修复——pi context 畸形载荷透传/recallBlock 落账后移/flush 整窗硬帽；三宿主接线说明补全（主 README 双语升级＋integrations 接线步骤节）
+- 当前结果：四件套全部落地、三宿主接线文档收口；12 提交全落 master
+- 产出依据：silicon-memory git log a3a5310..0320e97；会话 ses_ddcff76c（热记忆与大模型记忆判断机制）、ses_dda3697a（pi/dsh 对比 opencode 侧边上下文提示，摸底 TUI 侧边栏插件 sidebar.content 槽参照）
+- 遗留与下一步：无（当线收口）
+
+三、coding-gates review-loop bench 与安装探测（coding-gates 6 commits | 已完成）
+- 目标：review-loop 评测 bench 六用例建设跑通首基线；install.sh 对 ocr 软依赖 fail-fast 探测提示
+- 当日进展：
+  · bench 建设（agora worker ag-7154e4/ag-e256c3/ag-b7d088/ag-f4f7c5）：bench cases 01–06（空指针解引用/吞错误/命令注入/硬编码密钥/req 缺口/干净对照）＋bench README＋case-01 dry run 首跑结果（4bef9a3/c3eaa23/616a5cb）；缺 OpenCodeReview 时 review-loop 目标给安装提示（799d8f0）；README 英文引号修正（391bbbe）；回填首跑 10 处题面真缺陷入 expected＋results 基线行（4884c32）
+  · install.sh ocr 探测决策（会话驱动，ses_ddaf228b）：三方案评估后取 B——装时探测 ocr CLI＋插件文件两件，缺则 stderr 提示安装命令、不 fatal 不代装（守 symlink-only/拒绝接管纪律），随 799d8f0 落地
+  · 代码审核与过拟合风险会话（ses_ddb2cfc）驱动 bench 评审（18 个 A/B/C 册 subagent 评审会话）
+- 当前结果：bench 六用例＋基线建立；探测提示落地；6 提交全落 master
+- 产出依据：coding-gates git log 4bef9a3..4884c32；bench README 与 results
+- 遗留与下一步：bench 扩容与更多缺陷类别（按 bench README 路线）
+
+四、.dotfiles 经验记忆夜间治理与自动沉淀（.dotfiles 30 commits | 已完成）
+- 目标：agent-experience 例行夜间治理＋全天经验 capture 落档
+- 当日进展：
+  · 夜间治理批（02:00–02:32，7 提交）：cold proposals 20261129（ecaa7f0）；14 处 lint 机械修复（49ce303）；同义标签归一 wiki-write→wiki_write 2 文件（19991cf）；reflect 报告（2287010）；nightly groom report（3814eed）＋groom 报告 lint 计数修正（99702a7）
+  · 自动沉淀：全天 22 条 memory(capture) 提交（00:00–21:54，对应各弧线任务收尾 capture）
+- 当前结果：治理批＋capture 全落 master，30 提交
+- 产出依据：.dotfiles git log 8e15cd3..e45944d；会话 ses_ddcacd1b（agent-experience 夜间治理执行）
+- 遗留与下一步：无（例行线）
+------------------------------------------------
+【会话调研工作（未提交）】
+- 输入法字母输入中断闪烁问题（本仓 Work）——根因调查进行中：gnome-shell 会话自 11-26 08:49 存活，但 fcitx5 为今日 14:15:02 新进程（旧进程中途静默退出后由 D-Bus 激活拉起，父进程 systemd --user），与既往经验「fcitx5 会话中途静默退出」吻合；fcitx5 启动时刻与 crontab 每小时 0/15/30 分跑 cron-dispatch 高度吻合，portal-warmup.service 含 fcitx5 字样为可疑关联，最终定位待续（产出位置：opencode 会话 ses_de3f93083，Work 目录）
+- Anthropic《Building always-on agents》解读与五原语差距分析（opencode-agora）——文章五原语（事件收件箱/定时器/记忆/权限/发件箱）与 agora 实现差距分析进行中：文档层摸底完成（17 MCP 工具/health 巡检/失控拍人/wiki CAS/silicon-memory 三支柱），子代理代码层核对事件/消息/唤醒/权限实现路径；fork 会话已消解与多 harness 弧线的 req 号冲突（占位号 +4）与 docs/reqs 尾追加对撞（挂 after 链）（产出位置：opencode 会话 ses_ddd42d26/ses_ddd31091/ses_dd8c5fbb）
+================================================
+数据来源：git log（opencode-agora、silicon-memory、.dotfiles、coding-gates，日期 2026-11-29）、commit body、opencode 会话库（30 会话）
