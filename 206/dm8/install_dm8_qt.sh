@@ -598,6 +598,9 @@ stage 8h "ftg340 GPU 硬件渲染接线（厂商 EGL/GL 栈系统注册）"
 # =============================================================================
 # 206 车机（飞腾D3000M）ftg340 厂商用户态装在私有目录且默认不在链接器路径 → EGL 静默软渲染；
 # 00- 前缀保证排序在 aarch64-linux-gnu.conf 之前，撞名 libEGL/libGL 时厂商栈胜出（2026-11-18 实测定稿，三层开机自恢复）
+# 2026-11-30 .30 判例：1.3.1-kylin53 六件套厂商库改名 *_ftg（libEGL_ftg.so.0）走 glvnd ICD 分发（10_arise.json 裸名→ldconfig 搜索路径解析，
+#   NEEDED libGAL_ftg 同样依赖厂商目录在搜索路径）——00- conf 仍必需，但无 libEGL.so.1 撞名，断言须兼容双栈；
+#   实测 glmark2-es2 → GL_RENDERER "Phytium FTG340" / OpenGL ES 3.2 V1.3.1 硬渲染
 VENDOR_GL_DIR=/usr/lib/aarch64-linux-gnu/d3000m
 GPU_ST="软渲染（stage 8h）"
 if [ -d "$VENDOR_GL_DIR" ]; then
@@ -606,11 +609,15 @@ if [ -d "$VENDOR_GL_DIR" ]; then
   # 变量中转：ldconfig -p 输出超管道缓冲（.30 实测 ~133KB）且厂商条目排最前，管道直连 grep -m1 早退触发 SIGPIPE(141)×pipefail 误 fail
   LDCACHE=$(ldconfig -p) || fail "ldconfig -p 失败"
   EGL1=$(grep -m1 'libEGL.so.1 (libc6,AArch64)' <<<"$LDCACHE") || true
+  FTG0=$(grep -m1 'libEGL_ftg.so.0 (libc6,AArch64)' <<<"$LDCACHE") || true
   if grep -q d3000m <<<"$EGL1"; then
     GPU_ST="ftg340 硬件渲染已接线"
     info "GPU 硬件渲染已接线：libEGL.so.1 → $VENDOR_GL_DIR"
+  elif grep -q d3000m <<<"$FTG0" && ls /usr/share/glvnd/egl_vendor.d/*.json >/dev/null 2>&1 && grep -lq libEGL_ftg /usr/share/glvnd/egl_vendor.d/*.json; then
+    GPU_ST="ftg340 硬件渲染已接线"
+    info "GPU 硬件渲染已接线：libEGL_ftg.so.0 → $VENDOR_GL_DIR（1.3.1 栈 glvnd ICD 路径）"
   else
-    fail "厂商 libEGL.so.1 未胜出（应排系统 Mesa 前，检查 00- 前缀排序）"
+    fail "厂商 EGL 未接线（旧栈看 libEGL.so.1 胜出、新栈 1.3.1 看 libEGL_ftg.so.0 解析＋glvnd ICD 在位，均未满足）"
   fi
 else
   warn "缺 $VENDOR_GL_DIR（ftg340 包未装？），保持软渲染"
