@@ -289,7 +289,7 @@ sudo env DM_HOME=/opt/dm8 DATA_PATH=/data/dm8 bash install_dm8_qt.sh
 
 > **8b kit 兜底硬化（2026-11-20）**：8b kit 兜底已逐包化＋防降级闸（判例 2026-11-20 .20 基线失配三连），跨基线部署以 apt 隧道为正道。
 
-> **客户需求对齐（2026-09-16）**：Python 以客户基准 **3.12.2** 编译，命令逐字对齐客户文档（`./configure --enable-optimizations --prefix=/usr/local` + `make -j$(nproc)` + `sudo make altinstall`；PGO 构建约 30~60 分钟）。基础工具 build-essential/gcc/g++/make/curl 设备已有，wget 已入 debs/。**CAN 调试助手经确认不安装；PyCharm 已于 2026-11-13 补装（见下条）**。sqlite3 CLI 已入 debs/（universe 池，3.31.1；目标设备本就已安装）。
+> **客户需求对齐（2026-09-16）**：Python 以客户基准 **3.12.2** 编译，命令逐字对齐客户文档（`./configure --enable-optimizations --prefix=/usr/local` + `make -j$(nproc)` + `sudo make altinstall`；PGO 构建约 30~60 分钟）。基础工具 build-essential/gcc/g++/make/curl 设备已有，wget 已入 debs/。**CAN 调试助手：2026-09-16 曾裁定不装，2026-11-30 用户裁定反转——can-utils 经 apt 隧道纳入 provision P0（P6 总验复核 candump 在位）；PyCharm 已于 2026-11-13 补装（见下条）**。sqlite3 CLI 已入 debs/（universe 池，3.31.1；目标设备本就已安装）。
 
 > **Python 3.12 设为默认（2026-11-13，设备 kylin@192.168.1.20，sudo 密码 `qwer1234`）**：altinstall 装法不会产生 `python3` 命令，靠 `/usr/local/bin`（PATH 优先于 `/usr/bin`）补两条符号链接即可：
 > `sudo ln -sf /usr/local/bin/python3.12 /usr/local/bin/python3 && sudo ln -sf /usr/local/bin/pip3.12 /usr/local/bin/pip3`
@@ -485,9 +485,9 @@ sudo bash provision_206.sh P5          # 只跑指定阶段（P0~P6）
 sudo bash provision_206.sh --reboot    # P2 装完内核直接重启（缺省停在提示）
 ```
 
-- 阶段：P0 预检（KySec/时钟/g++）→ P1 五层电源防护 → P2 内核 172.166＋GPU 定型栈 1.3.1-kylin53 全六件 → P3 五条验证 → P4 双 kit（`../qt5.14.2-env-deploy/install_qt_env.sh` ＋本目录 `install_dm8_qt.sh`）→ P5 PyCharm（tarball 未摆渡即跳过）→ P6 总验。
+- 阶段：P0 预检（KySec/时钟/g++/can-utils）→ P1 五层电源防护 → P2 内核 172.166＋GPU 定型栈 1.3.1-kylin53 全六件 → P3 五条验证 → P4 双 kit（`../qt5.14.2-env-deploy/install_qt_env.sh` ＋本目录 `install_dm8_qt.sh`）→ P5 PyCharm（tarball 未摆渡即跳过）→ P6 总验。
 - 断点/重启续跑：全阶段幂等（已满足即 [OK] 跳过），fail 即停；P2 换内核或 GPU 驱动后须重启一次，重启后无参重跑自动从 P3 续。
-- g++ 缺失时自动借 apt 隧道安装；隧道未开则提示两步——工作站侧 `ssh -R 3142:archive.kylinos.cn:80 -R 3143:archive2.kylinos.cn:80 kylin@<设备IP>`（保持会话），设备侧 `sudo bash apt-tunnel.sh on`，再重跑。
+- g++/can-utils 缺失时自动借 apt 隧道安装；隧道未开则提示两步——工作站侧 `ssh -R 3142:archive.kylinos.cn:80 -R 3143:archive2.kylinos.cn:80 kylin@<设备IP>`（保持会话），设备侧 `sudo bash apt-tunnel.sh on`，再重跑。
 - `PYTHON_VENV` 缺省 `/home/kylin/venvs/phm`；`SYSDBA_PWD` 等环境变量原样透传（缺省同两 kit 头注）。
 - 音量定型已含：P1 末以会话用户 `amixer -D pulse sset Master 100% unmute` 定最大音量（kylin 构建 pactl 无 set-sink-volume 子命令），P6 复核 `[100%]` `[on]`。
 - P6 总验在最终重启后进行：P5 末落 `/var/lib/provision-206.stamp` 戳记，P6 以 `/proc/uptime` 换算 boot 纪元、须晚于戳记方放行（重启门）；全量断言全绿才打印 `PROVISION-ALL-GREEN`。

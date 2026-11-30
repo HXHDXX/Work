@@ -11,7 +11,7 @@
 # 判例来源: 2026-11-20 .20 全新镜像（2503-bugfix 基线）实装实录；KySec/时钟/g++/apt 隧道＝2026-11-19 .30 重灌判例；
 #   ftg340 泛配误装 1.3.0 判例 → 本脚本严格按名取件、并校验内存中已加载版本。
 # 透传: SYSDBA_PWD 等环境变量原样传给两 kit（缺省同 kit 头注）；PYTHON_VENV 缺省 /home/kylin/venvs/phm。
-# 阶段: P0 预检(KySec/时钟/g++) → P1 五层电源防护+音量定型 → P2 内核/GPU 定型栈 → P3 五条验证 → P4 双 kit 部署 → P5 PyCharm+落戳 → P6 重启后全量总验
+# 阶段: P0 预检(KySec/时钟/g++/can-utils) → P1 五层电源防护+音量定型 → P2 内核/GPU 定型栈 → P3 五条验证 → P4 双 kit 部署 → P5 PyCharm+落戳 → P6 重启后全量总验
 # =============================================================================
 set -uo pipefail
 
@@ -91,7 +91,7 @@ as_sess()    { runuser -u "$SESS_USER" -- env XDG_RUNTIME_DIR="$SESS_XRD" "$@"; 
 hw_vol_card() { local c; for c in /proc/asound/card[0-9]*; do c=${c##*card}; amixer -c "$c" sget Master >/dev/null 2>&1 && { echo "$c"; return 0; }; done; return 1; }
 boot_epoch() { echo $(( $(date +%s) - $(cut -d. -f1 /proc/uptime) )); }
 if want P0; then
-stage 0 "预检（KySec / 时钟 / g++）"
+stage 0 "预检（KySec / 时钟 / g++ / can-utils）"
 # KySec enabled 时拦的就是脚本执行本身（RC=126 判例 2026-11-19）——总装入口不自救，必须先内联关掉
 if command -v getstatus >/dev/null 2>&1 && getstatus 2>/dev/null | grep -q "^KySec status: enabled"; then
   fail "KySec enabled（将拦截脚本执行）。请先在 ssh 会话里内联执行下面这条（勿放进任何脚本）:
@@ -114,6 +114,18 @@ else
   工作站侧（保持会话开着）: ssh -R 3142:archive.kylinos.cn:80 -R 3143:archive2.kylinos.cn:80 kylin@<设备IP>
   设备侧                  : sudo bash $SCRIPT_DIR/apt-tunnel.sh on
 然后重跑本脚本"
+fi
+# can-utils（candump/cansend 等 CAN 调试工具）：2026-09-16 客户对齐曾裁定不装（INSTALL.md 该节），
+# 2026-11-30 用户裁定反转纳入部署——同 g++ 范式经 apt 隧道安装
+if command -v candump >/dev/null 2>&1; then
+  info "can-utils 已在位: $(command -v candump)"
+elif (exec 3<>/dev/tcp/127.0.0.1/3142) 2>/dev/null; then
+  [ -f /etc/apt/apt.conf.d/99tunnel ] || bash "$SCRIPT_DIR/apt-tunnel.sh" on || fail "apt 隧道自验失败（apt-tunnel.sh on）"
+  apt-get install -y --no-install-recommends can-utils >"$LOG" 2>&1 && command -v candump >/dev/null 2>&1 \
+    && info "can-utils 已经 apt 隧道安装" \
+    || fail "apt 安装 can-utils 失败（$LOG）。隧道两步: 工作站侧 ssh -R 3142:archive.kylinos.cn:80 -R 3143:archive2.kylinos.cn:80 kylin@<设备IP>；设备侧 sudo bash $SCRIPT_DIR/apt-tunnel.sh on"
+else
+  fail "缺 can-utils 且 apt 隧道未开（127.0.0.1:3142 不通）。处置同上文 g++ 两步（ssh -R 反向隧道保持会话＋apt-tunnel.sh on），然后重跑本脚本"
 fi
 fi
 if want P1; then
@@ -341,6 +353,7 @@ chk 'qtcreator 已装（dpkg -s）'      dpkg -s qtcreator
 chk '/opt/pycharm 在位'              test -e /opt/pycharm
 chk '/usr/local/bin/pycharm 软链'    test -L /usr/local/bin/pycharm
 chk '内核/GPU 五条'                  verify_kernel_gpu
+chk 'CAN can-utils candump 在位'     command -v candump
 chk '电源 kpm 单元 inactive'         p6_kpm_unit
 chk '电源 kpm 进程空'                p6_kpm_proc
 chk '电源 CPU 逐核 performance'      p6_gov
