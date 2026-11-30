@@ -1,0 +1,76 @@
+工作日报 2026-11-30（周一）
+================================================
+【今日概览】共 107 次提交，涉及 6 仓：
+主线：HXNativeApp(41)、.dotfiles(41)、agents-agora(20)、Work(2)、TitanNavi(2)、HXNmeaParser(1)
+- 今日工作：issue-agent 流水线全天规模化运转——HXNativeApp 16 项任务派发（issue #423–#449 共 11 个＋nmea $BDCNO 载噪比封装，含 4 项 MR/PR 冲突消解嫁接轮）、TitanNavi #395 惯组门禁配置化、HXNmeaParser TBQ 经纬度整度厂商口径落档；agents-agora 判僵健康弧线 F230–F233 四连＋board 取消链路/失败桶口径治理；206 环境 .30 部署收口（can-utils 纳入 P0/P6＋8h EGL 断言兼容 1.3.1 glvnd 栈）；主会话执行层切 glm-5.3-flash 降档。
+- 整体进度：HXNativeApp 自研 22 提交——3 已合集成分支 MSC-26-RW033（nmea/知识/verify 门）、19 在任务与工作树分支待合批；TitanNavi #395 两提交分支待合、HXNmeaParser TBQ 口径已合、Work 2 提交已合 master；agents-agora F230–F233＋ag-684ca9/ag-419ad3 20 提交全落 master；.dotfiles 41 提交全落（34 capture＋7 实改）。
+- 风险阻塞：无硬阻塞；#444（CCRMO 启动下发部分）/#447/#448 三任务与 TitanNavi #396 会话在途未落提交，19 条任务分支提交待团队 PR 合批节奏。
+- 明日重点：在途任务（#444/#447/#448/#396）收口落提交；19 条任务分支提交随团队合批入 MSC-26-RW033；ag-3d5f18（#443 箭头方向叠放）会话收尾。
+------------------------------------------------
+【工作详录】
+一、HXNativeApp issue 群派发修复与集成消解（HXNativeApp 41 commits | 进行中——自研 22：3 已合集成分支＋19 分支待合；qinchuan1 7＋wangfx 12 团队侧）
+- 目标：issue-agent 流水线批量消化 issue 队列；上游团队 PR/MR 与集成分支冲突消解嫁接保 FF 交付
+- 当日进展：
+  · 栅格图与地形图（#429/#449）：ag-9fc62c 栅格图开关/透明度持久化＋启动直显地形图（7ea514）＋map-layers issue#429 经验三条（87d458）；ag-28ba50 地形图要素 18 类勾选管理＋config.ini 持久化＋切图 reapply 重放（47663f，21:47）＋地图掩码重放臂旗模式/部署缺图数据哑火排障/TestBridge 指示器坐标点击知识（ef32e6）——任务分支与活工作树
+  · 冲突消解嫁接（#430/#432/#434/#441）：ag-d8c383 issue411-fix×MSC-26-RW033 冲突消解嫁接＋嫁接基线并入 env_base 保 FF 交付（14c614/44e2a5）＋围栏弃置出口复位网络第五成员与模态前置复位（5592de）＋ZMQ 幽灵会话窗知识（9b4a6a）；ag-808ae1 MR#438 log.md 冲突消解双亲嫁接（会话）；ag-ceffee PR#439 冲突消解——log.md union 双保留嫁接 MSC-26-RW033（26f2b5）；ag-759fbe issue/401-fix×集成分支 dataexchangewidget 冲突消解——401 地图 tab 与 392 字号联动语义并集（9a731a）＋A6 两分支统一文案/勾选展开门控（a3ef68）＋栅格图导入目录 /data 尾段口径（78f597）＋知识入库（6a05005）；ag-6bcf4e issue#416 MR 与集成分支合并冲突消解（会话与终闸，交付未见本地提交）
+  · 路径管理与坐标转换（#432/#443）：ag-9428ed 路径管理新建三根修——选点页按钮并排/定位不漂移/乱序角色保终点（b4c157）＋DISPLAY 白名单与快照只读先行两测试修（014111/74d781）＋六项核查知识（43a8e2）；ag-1324a8 地图选点/路径管理 4 处 UI 缺陷二轮核查（会话）；ag-0f023c 坐标转换页 swapBtn 昼夜双版双向交换图标（680c39）＋TestBridge 导航三坑知识（b47c1e）；ag-3d5f18 issue#443 箭头方向反置改上下叠放（会话在途）
+  · nmea 与集成门（#444 前段）：ag-6fbe23 NmeaService cnoReceived 接收信号封装——$BDCNO 载噪比完整版（41c535，已合）；run_cno_verify.sh 部署解析序＋内容探针前置——集成门裸检出(__gate)可跑（d4ae0a，已合，F111 集成 verify 败因）；log.md ingest 条目修正（f64cbd，已合）
+  · 在途未落提交：ag-f9220b #444 启动下发 CCRMO 与星空图 BDCNO 状态显示、ag-e864f9 #447 删组契约/配置双源/销毁前置/离组按钮五缺陷、ag-080059 #448 短报文与通播输入框输入交互、ag-55980e #423 一键告警中文配置 config.ini INI 读写统一
+  · 团队侧流入（PR 合批＋直提）：qinchuan1 7——坐标转换退出错显与重入失效根修＋6 函数算法纠偏（PR#424，经 ag-03b51e 集成入集成分支）、issue/423-fix（PR#435）、一键报警/Rdss/SendEmail checkbox 三件、航点地图旋转；wangfx 12——issue/392/429/432/434/441-fix 六 PR 合批（#420/#437/#439/#440/#445）＋dxtu 地形图 layerui/name/map show parmers UI 三件＋coorwidget.ui/table header name/mapann bearing
+- 当前结果：集成分支 MSC-26-RW033 当日推进 22 提交（自研 3＋团队 19）；19 条自研任务分支提交待下轮合批；#449/#443 两活工作树在飞
+- 产出依据：HXNativeApp git log（MSC-26-RW033＋任务分支 --all 并集，按 hash 去重）；各 ag-* 任务会话与终闸 A/B/C 册评审记录
+- 遗留与下一步：#444(CCRMO)/#447/#448/#423 四任务在途收口；19 条任务分支提交随合批入集成分支
+
+二、TitanNavi 惯组门禁与 HXNmeaParser TBQ 口径（TitanNavi 2＋HXNmeaParser 1 | 3 commits | 进行中——#395 分支待合，TBQ 已合）
+- 目标：#395 惯组门禁三参数配置化收口；TBQ 出站经纬度精度口径与厂商对齐落档
+- 当日进展：
+  · #395 惯组门禁配置化（ag-99a22f）：首装缺省、连击参数、读配置总开关三开关分工（3dc18265）＋ins-module-gate 知识条目增补（84980fe1）——分支待合；配套 ag-e9ffa6 核验惯组显示三参数实现并输出组合冲突矩阵、ag-f5bacf 三参数小白级说明（文档轮，会话）
+  · TBQ 整度口径（ag-fe3962）：出站范围中心经/纬度整度厂商口径落档——知识库＋源注释＋SDK 头文件 4 处（664e755，2026-11-30 厂商确认，已合）；前置两咨询：tbq 出站中心经纬度浮点数精度（11:37）、TbqParams areaFlag 联合参数与经纬度类型设计（10:16）
+  · #396（ag-baa8a3）：transFVItoDHV 增加 ENU→ECEF 速度旋转——会话 13:45–15:44 在途未落提交
+- 当前结果：TBQ 口径已合；#395 两提交分支待合；#396 在途
+- 产出依据：TitanNavi/HXNmeaParser git log --all；任务会话与自审会话
+- 遗留与下一步：#395 分支合批；#396 落提交
+
+三、agents-agora 判僵健康弧线与 board 治理（agents-agora 20 commits | 已完成）
+- 目标：会话判僵/唤醒链路四缺陷收口（F230–F233）；board 在飞任务取消与失败桶口径治理
+- 当日进展：
+  · F230 壳冷启动竞态容错（c3b0ca4）：tools/list 自 lift＋退避重试——凌晨「Agora MCP 加载失败」排障收口（04:48 会话）；配套 dotfiles 深层 opencode.json MCP 注册路径跟新（82ed629）
+  · F231 确认死立即唤醒四轮（0296dae/08cd1bc/5fca79e/8eda105）：判死探针 harness 路由＋tick 快道＋dispatch 旁路→oc 世代读取绑定点误杀闸＋非对象 JSON fail-open→create 前清残名＋bind_worker 清世代证据→重派/reinject 车道 create 前前代容器收割
+  · F232 判僵结构活信号（2f6d82b）：F15 env 活性平移＋oc 尾条活性＋F52 拍人摘要
+  · F233 会话生命周期弧线归档（950a0ab）：session-lifecycle 三段式新页——判僵三级分诊/世代追踪/陈旧 env 四杀/误报三查/40min 慢恢复时序＋index/log 登记
+  · board 取消与口径（Req: ag-684ca9/ag-419ad3）：board x cancel 直透 force＋回执带原因（be3974f）＋cancelled=0 拒单回执兜底——noop 竞态空回执/无 hint 悬空括号（97a1fbe）；board_tui 桶归属口径对齐服务端——_bucket 收 task dict、blocked+delivery.status=failed 归失败（4fada98）＋无 delivery 键变体断言（8a4735a）＋聚合计数与逐条过滤同源单点条目入索引（7dfc67b，用户授权 bash 直写产物入库、清脏解锁 ag-684ca9 集成 verify）
+  · dispatch-gate worker 模型路由（8e679f1）：闸编译显式传 model——长程复杂/首评/高传播→glm-5.3，机械/补漏→flash＋§7 溯源
+  · agorad 门端索引终态 regen ×7（F224）
+- 当前结果：F230–F233 与 ag-684ca9/ag-419ad3 全落 master，20 提交
+- 产出依据：agents-agora git log（guangbin 13＋agorad 7）；Req: F23x/ag-684ca9/ag-419ad3 trailer；会话（agora-board failed 无具体条目 18:52 等）
+- 遗留与下一步：无（当线收口）
+
+四、Work 仓 206 环境部署与 GPU 栈（Work 2 commits | 已完成）
+- 目标：206 环境 .30 部署链补齐（can-utils）；stage 8h EGL 断言与 1.3.1 glvnd 栈兼容
+- 当日进展：
+  · can-utils 纳入（10e894a，ag-d7fb3c）：P0 安装＋P6 复核＋文档同步
+  · 8h EGL 断言兼容（7d10c74，ag-39bc1e）：stage 8h EGL 断言按 .30 实测固化——1.3.1 glvnd 栈兼容
+  · 会话：在 kylin@192.168.1.30 部署 206 环境（14:36）、206 环境部署加入 can-utils（11:37）
+- 当前结果：两提交已合 master
+- 产出依据：Work git log；ag-d7fb3c/ag-39bc1e 任务会话
+- 遗留与下一步：无（当线收口）
+
+五、.dotfiles 经验记忆与执行层降档（.dotfiles 41 commits | 已完成）
+- 目标：全天经验 capture 落档；主会话执行层切 glm-5.3-flash 降本；agora 更名弧线 dotfiles 侧跟新
+- 当日进展：
+  · 执行层切换（11f8811）：agents.build 切 glm-5.3-flash——主会话默认 flash，漏带 model 的派发兜底同落便宜档（决策会话 16:42/17:11）
+  · 治理与入库：nightly groom report 2026-11-30（d8ef045）；入库 173500 捕获产物清脏解锁 gated-write 门检（b241a38，ag-f9fa17 local_target_dirty 根因）；reuses＋skill-uses append（0468f41）
+  · agora 更名跟新跨窗入账（11-29 深夜 authored、今日落库）：agora-ops 知识页载体行跟新（ea8c120）、agora 三支柱仓重命名 agents-agora——重装锚/接入命令/MCP 模板路径跟新（d8d6413，plaza 缺省 .agents-agora-plaza，F226 配套）
+  · 凌晨事件：.oh-my-zsh 误删恢复（04:42 会话，纯恢复操作无提交）
+  · 自动沉淀：34 条 memory(capture)（07:05–22:06，对应各弧线任务收尾 capture；含 11-29 深夜 2 条跨窗入账）；夜裁判波 silicon-memory 评分重算与路由（17:55 会话）；经验库夜间治理执行（02:07 会话）
+- 当前结果：41 提交全落 master
+- 产出依据：.dotfiles git log；ses_dd789030d（夜间治理）等会话
+- 遗留与下一步：无（例行线）
+------------------------------------------------
+【会话调研工作（未提交）】
+- Anthropic《Building always-on agents》五原语差距分析 fork 续作（agents-agora）——延续 11-29 文档层摸底（17 MCP 工具/health 巡检/失控拍人/wiki CAS/silicon-memory 三支柱），代码层核对事件/消息/唤醒/权限实现路径未收口（产出位置：opencode 会话 ses_ddd31091）
+- issue-agent 运营三查（Work）——并发 vs 串行派发对比、巡检告警两实例 rc=1 与 agora 404 归因、四工具仓（agents-agora/issue-agent/silicon-memory/coding-gates）公开风险审核，结论均未落提交（产出位置：会话 ses_de361517c/ses_dd6273fb8/ses_dd5996228＋11:11–11:18 四审查会话）
+- RMO 协议与 NmeaService 封装边界两咨询——rmo 协议介绍（HXNmeaParser）与 nmea 服务是否封装 rmo 语句（HXNativeApp），为后续 $BDCNO/RMO 语句封装路径摸底（产出位置：会话 ses_dd4662789/ses_dd4604aad）
+- TTS 引擎查证（TTSPlayer）与 ai-memory repo link（Work）——环境事实查证类单问会话（产出位置：会话 ses_dd426970b/ses_dd5927878）
+================================================
+数据来源：HXNativeApp、TitanNavi、HXNmeaParser、Work、agents-agora、.dotfiles 六仓 git log（2026-11-30；HEAD＋--all 任务分支并集、工作树按 hash 去重）、commit body、opencode 会话库 session_v2 直查（当日 162 会话，剔除终闸评审/vision/自审碎会话）
