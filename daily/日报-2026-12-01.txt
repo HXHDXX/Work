@@ -1,0 +1,92 @@
+工作日报 2026-12-01（周二）
+================================================
+【今日概览】共 117 次提交，涉及 8 仓：
+主线：.dotfiles(43)、HXNativeApp(39)、agents-agora(15)、issue-agent(6)、carkeyboard-KylinV10(6)、HXPOISearch(5)、TitanNavi(2)、Work(1)
+- 今日工作：issue-agent 流水线续跑——HXNativeApp 自研 29 提交（NmeaService sendReady 门 $CCRMO 启动丢串口根修已合 master、#457/#466/#449 二轮缺陷修复、冲突消解嫁接四线、双机并行复测标记 9 件）；新开麒麟 V10 车载键盘 fcitx5-qt 前端线（输入法激活诊断→6 提交四轮评审）；HXPOISearch poi-region-pack 架构知识沉淀＋六语种实现计划；agents-agora F234–F238 治理弧线＋agorad installer 启动模型；issue-agent LLM 通道粘性轮换/路由过滤/评论分页去重；TitanNavi #395 经 PR #399 合入 master，IMVFC 语义改版 4 提交 handoff 待交付。
+- 整体进度：HXNativeApp 自研 29——1 已合 master＋27 随 origin/issue-* 任务分支待合批＋1 本地任务分支（#473 标记）；团队侧 10（qinchuan1 6＋wangfx 4）；carkeyboard feat/ukui-qt-frontend 6 提交终审后待合 main；HXPOISearch 5 提交全落 master；agents-agora 15 提交全落 master；issue-agent 6 提交（5 落 main＋1 在 fix 分支）；TitanNavi 4 handoff 提交（不在 refs，待派发方 deliver）；.dotfiles 43 提交全落（30 capture＋6 夜间自动＋7 实改）。
+- 风险阻塞：无硬阻塞；bushu 达梦后端 bounded 连接池 Task 2 隔离验收在途未落提交；issue-agent 双机并行复测第四轮单机通吃异常（machine=977382cd 双杀）归因中。
+- 明日重点：TitanNavi handoff a7785f9 交付落库；bushu DM 连接池验收收口；双机复测第四轮单机通吃归因收口；HXNativeApp 任务分支随团队合批；carkeyboard feat 分支合入 main。
+------------------------------------------------
+【工作详录】
+一、HXNativeApp issue 群修复与双机并行复测（HXNativeApp 39 commits | 进行中——自研 29：1 已合 master＋27 origin 任务分支＋1 本地分支；qinchuan1 6＋wangfx 4 团队侧）
+- 目标：issue-agent 流水线批量消化 issue 队列（缺陷修复＋MR 冲突消解嫁接＋双机并行复测标记）；$CCRMO 启动丢串口根修
+- 当日进展：
+  · NmeaService sendReady 门（ag-0aa1e5，f4c1e014 19:12，已合 master/MSC-26-RW033）：事故＝启动即发 $CCRMO 10 次丢 4、$CCICR 恒达——根因＝命令回程走 broker 广播（/line-io/out）订阅真空期＋启动期队列吐出边界使队头落在订阅生效前被 PUB 无回执无声丢弃；裁定纯等信号方案（HXMapSDK setOnBusReady 首帧锁存＋NmeaService setSerialReady 闩锁仅一次，sendRmo 与 RdssAutoInit 改 connect sendReady 后再发）；配套诊断会话「nmea sendRmo 偶发串口指令丢失」（21:33，合并推送收口）
+  · 缺陷修复三线：#457 新建路径三缺陷（b90d3e54 预览线竞态消失/选点页关闭误退/保存常驻显示＋6e9afc47 探针 routeTitles 补 '%' 清洗＋b99318f8/0a647257 终闸 A/B 册 suggestion＋a9f98128 路径预览总线竞态根因与虚拟屏知识）；#449 二轮 18 勾选框改三列六行网格去滚动（78c90b3b＋f07a416/24ea565 AUTOMOC/TestBridge 知识＋1062da75 MR 冲突消解嫁接双亲＋759d8007/de9e80c7 知识日志收口）；#466 星空图功率增强按合格 B3AE 句 2 秒判定显示是/否（55c01d94＋5b0824c3 CNO 消费语义 v2）
+  · 冲突消解嫁接四线：#443 fix→033 三文件冲突（700483fd，.cpp 取集成侧 if/else 语义修复＋docs 双侧追加并集）；#432 二轮（eb415d5f 嫁接 5d957c49）；#448 MR 两知识文档冲突（d4a48801，gui-test-agent 四小节并集＋log.md union 复核）；#444 功率增强修复合入（710232a4 graft＋ed3b772c CNO 合并消解混合语义＋ENABLE_TEST_BRIDGE 缓存固化知识）
+  · 双机并行复测标记 9 件：#459/#460/#461/#462/#465/#468/#469/#472/#473 infra-test 标记文件（6da91118/c12a9627/dc1f2410/cd148666/b5e620c8/ad9e29b5/70e94e1c/5fa2d50d/7e2fa721；#462 为 107 交付收口派发方代完成）；驱动会话「issue-agent 并发改 1」四轮分发观察在途（见调研节）
+  · 团队侧流入：qinchuan1 6——电子围栏面积 km²（1201-1/-2/-3 三连）＋gonglv 1201-4 两件＋issue/448/444-fix；wangfx 4——issue/449/432/443-fix＋set layer manage gridlayout
+- 当前结果：sendReady 门已合 master；9 标记与修复提交随 origin/issue-* 任务分支待团队合批；#473 标记（7e2fa721）在本地任务分支
+- 产出依据：HXNativeApp git log --all（--all 任务分支并集、工作树按 hash 去重）＋commit body（f4c1e014 含事故与根因记载）；ag-0aa1e5/046af2/837786/5934a8/314eff/bb09be/196fdc/423ac4/077fad/9e42cb/7642f5/62a114/c084d8/bbe57c/757109 等任务会话
+- 遗留与下一步：任务分支随团队合批；双机复测第四轮单机通吃归因；#473 标记推送归位
+
+二、carkeyboard-KylinV10 fcitx5-qt 前端新线（carkeyboard-KylinV10 6 commits | 进行中——feat/ukui-qt-frontend 待合 main）
+- 目标：麒麟 V10 车载键盘 UKUI 侧输入法激活问题修复——以 fcitx5-qt 前端插件替代 fcitx4 键盘注入
+- 当日进展：
+  · 诊断（14:58–22:03 会话「麒麟V10输入法激活问题」）→ ag-9ddc3c UKUI Qt 前端插件实施（7832b9c 19:56：fcitx5-qt 5.1.4 静态单文件插件入 prefix/qt5-plugins、cardaemon 放开 dbus-IC 排除但 clientControlVirtualkeyboardShow 跳过四条自动 Show 路径、fcitx4 key-conflict 原件移 /opt/carkeyboard/backup 可回滚卸载、U01–U09 验收用例）
+  · 四轮评审修复：ee8992b（ocr 轮1 artifact/src 守卫＋打包语法门）、bc9a615（轮2 MODULE 插件＋安全备份恢复状态机）、cb7bf60（终闸 C1/C2/I1/I2 基于标记的插件归属）、206d77a（F1/F2/F3 两臂插件回滚）
+  · 终版 db08c7e（21:22，feat(ukui): fcitx5-qt frontend with reviewed rollback state machine）＋ag-6e5c14 集成终审头 206d77a（21:21–21:33）
+- 当前结果：feat/ukui-qt-frontend 分支 6 提交，集成终审后待合 main
+- 产出依据：carkeyboard-KylinV10 git log；会话 ses_dcf9a5e32/ses_dce917462（ag-9ddc3c）/ses_dce6d98a/ses_dce3b8525（ag-6e5c14）
+- 遗留与下一步：合入 main 并上机验证 UKUI 激活链路
+
+三、HXPOISearch poi-region-pack 知识沉淀与实现计划（HXPOISearch 5 commits | 已完成）
+- 目标：POI 地区包开工前置——架构知识沉淀、开工验证状态、六语种实现计划落档
+- 当日进展：
+  · ag-239100 架构知识沉淀（bd71de5 设计文档＋模块页＋索引/log/feedback＋交叉引用；82b6e43 append-only 知识文件 union merge driver；d1d0a11 feedback 行补锚＋全局主题表转 bullet 消 DEAD_INDEX_ENTRY）
+  · ag-3cfe67 开工前置验证状态更新（4ce7b38）；ag-42a21e 六语种实现计划落盘（6fccfbe）
+  · 前置调研会话：PIEPOISearch-ES 参考实现深读×2（15:50/17:31）＋OSMDataCompiler 数据编译能力摸底（16:09）
+- 当前结果：5 提交全落 master
+- 产出依据：HXPOISearch git log；ag-239100/3cfe67/42a21e 任务会话与三个 explore 会话
+- 遗留与下一步：无（前置完成，待按计划开工实施）
+
+四、agents-agora 治理弧线 F234–F238 与 installer（agents-agora 15 commits | 已完成）
+- 目标：F234–F238 五缺陷收口（boot done 协议/rescue 链/mail 降噪/approval 无人值守）；agorad 生命周期模型 v2 落地
+- 当日进展：
+  · F234/F235：5c9391d boot done 协议行前置＋取消 rescue ref 保底；0ebfeaa rescue 链 best-effort 契约守卫（gitx Popen 病不抛＋审计行口径）；bdc114e reinject contract 补齐 done 协议四要素（note 分流＋no-op 申报）
+  · F237/F238：48365e6 mail 面降噪——AGORA_MAIL_TERMINAL 终态分级旋钮＋email_failed/probe 病诊断留痕；313ba64 ocr 3 findings 修复（模板行内注释陷阱/mail runner 附 stderr/模板锚收紧）
+  · F236：42250c6 approval 无人值守双修（untracked-rm 机械豁免自动批准＋审批即时/过期拍人邮件）；0d139b5/41ee5ce/eafa0e4 判定面复审闭环（单&截段＋展开语法禁质＋.git 组件拒判＋带值旗标/symlink 越界拒判＋docstring 段判定缝指向）
+  · skill 终态契约固定尾（e3634ef，ag-65c1da 溯源——worker 静默＋done 协议 bounce 复发根治）
+  · agorad 启动模型入 installer（18e7e63，ag-3ee03d——service+path 双单元安装＋开机自启退位）＋知识沉淀（1a907de，ag-8899bd）；配套 Work 部署文档修订 5（d1de918，path 触发/退位自启/772 重启判例）；agorad 门端索引 regen ×3（F224）
+- 当前结果：15 提交全落 master（guangbin 12＋agorad 3）；Work 侧修订 5 落 master
+- 产出依据：agents-agora/Work git log；Req: F234–F238 trailer；ag-4831b1/53b929/e79c3d/e5c060/3ee03d/8899bd 任务会话
+- 遗留与下一步：无（当线收口）
+
+五、issue-agent 通道治理与面板大白话化（issue-agent 6 commits | 已完成——5 落 main＋1 在 fix 分支）
+- 目标：LLM 通道稳定性（粘性轮换＋路由过滤）；Gitea 评论分页去重收口；面板留言用户可读性
+- 当日进展：
+  · ag-f5cf97 LLM 通道粘性轮换（8d0b7b1 worker_providers/review_model 通道粘性＋bd0a80c degenerate worker_providers 条目过滤，review-loop B-S1）
+  · ag-387bf2 Router 可选清单按 worker_providers 过滤（bb75f0b，kimi 排除）
+  · ag-9deeaa 评论列表端点不理翻页参数→去重收口（81ec7b8，替代 MAX_PAGES 盲扫——fix/gitea-comments-pagination 分支）
+  · ag-c683cd 面板留言大白话化（7f3585c 用户面文案改写＋0a40d8a plain-language contract 知识沉淀）
+- 当前结果：5 提交落 main；81ec7b8 待合入
+- 产出依据：issue-agent git log；ag-f5cf97/387bf2/9deeaa/c683cd 任务会话
+- 遗留与下一步：81ec7b8 分支合入 main
+
+六、TitanNavi #395 合入与 IMVFC 语义改版（TitanNavi 2 refs＋4 handoff commits | 进行中）
+- 目标：#395 惯组门禁配置化收口落地；IMVFC=0 首装缺省语义改版
+- 当日进展：
+  · 11-30 #395 分支（首装缺省/连击参数/读配置总开关）经 PR #399 合入 master（90fac650，wangfx 10:54）
+  · ag-1f88cc 后续改版：57aa289d IMVFC=0 首装缺省隐藏——惯组可见性改回读配置＋f40c75af ins-module-gate 知识同步；静态门禁两轮加固（77bceed5 分支归属钉死＋源文件预检＋负向检查限定臂内；a7785f9 read0 双侧界＋endif 校验＋诊断保活＋写键语句钉死）——handoff 就绪 @a7785f9（base 84980fe）待派发方 task_deliver
+  · 上游：TiTan setup show INS（6f185936，agent-remote/master）
+- 当前结果：#395 主体已入 master；4 提交 handoff 待交付（不在本地分支 refs）
+- 产出依据：TitanNavi git log --all＋git log 84980fe1..a7785f9；ag-1f88cc 会话（A/B/C 册评审 20:01，handoff 通知 20:35）
+- 遗留与下一步：handoff 交付落库
+
+七、.dotfiles 经验沉淀与设施修复（.dotfiles 43 commits | 已完成）
+- 目标：全天经验 capture 落档；夜间治理自动化；设施修复
+- 当日进展：
+  · 设施实改 7：85cb426 groom-cron judge 段主树 tracked 脏文件硬闸（ag-9cc7b6，中止夜裁判波＋best-effort 邮件）；9223d41 tmux copy buffer 到桌面 X clipboard（不随 tmux 启动上下文失效，源 09:16 排障会话）；00cf14f/cc8d2d0 opencode.json provider key 修复＋母版逐字节回填（源 14:57「修改 llm provider 的 key」会话，ag-65c1da）；7acabae/82dd4b0 部署记录跟新＋评审环修复（五仓锚升级＋browse 五件口径，ag-b62e89）；2e039a1 issue#444 经验沉淀（check 缓存固化 option＋合并轮守卫落点纪律）
+  · 夜间自动 6：c4c7d77 mechanical lint 10 findings 修复、07d6b36 同义标签统一（11 文件）、400f115 周摘要 20261127-1130、f8c4fd0 冷提案、68e703d 夜 groom 报告、6da05c4 夜 judge 报告
+  · memory(capture) 30 条（08:06–21:57，对应各弧线任务收尾 capture）
+- 当前结果：43 提交全落 master
+- 产出依据：.dotfiles git log；ag-9cc7b6/65c1da/b62e89 任务会话；.omo/.review-loop 目录咨询会话（16:11）
+- 遗留与下一步：无（例行线）
+------------------------------------------------
+【会话调研工作（未提交）】
+- bushu 后端达梦数据库访问分析（Work）——bounded 连接池实施与隔离验收：Task 1 十一项单测全过（修改仅 services/db.py＋config.py，生产文件哈希对照基线一致）；Task 2 隔离验收 32/32 并发请求（16 路）、app DM 连接峰值 8≤8、单实例启动零 DB 错误（产出位置：会话 ses_dce922ae5＋subagent ses_dce31316b/ses_dce25b503/ses_dce29fb8d）
+- issue-agent 双机并行复测观察（Work）——并发改 1 后四轮分发验证：第四轮单机通吃复现（machine=977382cd 双杀），另一机不参与归因与第二单转派观察 21:57 在途（产出位置：会话 ses_dcfa26d88＋fork ses_dcf55ec3）
+- Kylin 主机 apt update 失败排查（Work，18:04）——.30 can 工具报错与上一轮卡死的关联诊断（产出位置：会话 ses_dcf4ecbf）
+- PIEPOISearch-ES 参考实现深读×2＋OSMDataCompiler 数据编译能力摸底（HXPOISearch）——poi-region-pack 开工前置技术摸底（产出位置：会话 ses_dcf71083/ses_dcf0fb7f/ses_dcf5a561）
+================================================
+数据来源：HXNativeApp、.dotfiles、agents-agora、issue-agent、carkeyboard-KylinV10、HXPOISearch、TitanNavi、Work 八仓 git log（2026-12-01；--all 任务分支并集、工作树按 hash 去重、TitanNavi 另含 handoff 链 a7785f9 直查）、commit body、opencode 会话库 session_v2 直查（当日 185 会话，剔除终闸评审/vision/看门狗/自审碎会话）
