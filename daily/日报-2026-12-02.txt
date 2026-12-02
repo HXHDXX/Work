@@ -1,0 +1,89 @@
+工作日报 2026-12-02（周三）
+================================================
+【今日概览】共 133 次提交，涉及 7 仓：
+主线：.dotfiles(43)、HXNativeApp(29)、HXPOISearch(19)、OSMDataCompiler(16)、TitanNavi(15)、agents-agora(8)、issue-agent(3)
+- 今日工作：poi 双线主攻——HXPOISearch poi-region-pack SDK 七任务连发（Task4–Task10：数据包扫描/行政区索引/关键字精排/输入联想/空间过滤/类型面/逆地理编码）＋中文数据测试套件＋北京真实产包端到端实证；OSMDataCompiler poisql 产品线计划落盘＋五任务实施（骨架/全球行政区编译/POI 抽取/三类建库/打包接线）＋真实数据全链编译报告；HXNativeApp #484 路径管理多轮修复经 wangfx 合入 MSC-26-RW033＋#486 航迹回放新功能＋双机复测标记 8 件；TitanNavi #395 首轮嫁接已合 master/TUAE、二期增量落 issue/395-fix＋#396 冲突消解嫁接；agents-agora F239–F241 治理弧线；issue-agent daemon/monitor 健壮性两线；tmux update-environment 环境污染链根修三连。
+- 整体进度：HXPOISearch 19 提交全落 master（功能面 Task4–10 完成，真实数据端到端全检通过）；OSMDataCompiler 16 提交全落 master（五任务交付＋北京全链报告）；HXNativeApp 自研 19——#484 修复 9 提交已合入 origin/MSC-26-RW033（wangfx 18:25 merge）、#486 航迹回放 2 提交与 infra 标记 8 件在各 origin/issue-* 任务分支待合批，团队侧 10 提交流入；TitanNavi 自研 11——首轮嫁接 1 提交经 PR #401/#402 合入 origin/master+TUAE、#395 二期增量 9 提交在 origin/issue/395-fix 待合、#396 嫁接 1 提交在 agent-remote 待交付；agents-agora 8 提交全落 master；issue-agent 3 提交落 main；.dotfiles 43 提交全落（7 实改/自动＋36 capture）。
+- 风险阻塞：无硬阻塞；bushu 达梦后端连接池验收线在途未落提交；TitanNavi #406 派发已路由（18:36 起）尚无提交产出。
+- 明日重点：TitanNavi issue/395-fix 二期增量团队合批与 #396/#406 交付；bushu DM 连接池验收收口；HXNativeApp #486/标记任务分支随团队合批；poi 双线续接（OSMDataCompiler 多管线扩展计划项、HXPOISearch 六语种收尾）；HXNativeApp #484 团队侧后续验证反馈跟进。
+------------------------------------------------
+【工作详录】
+一、HXPOISearch poi-region-pack SDK 七任务连发与真实数据实证（HXPOISearch 19 commits | 已完成——功能面交付＋端到端实证通过）
+- 目标：按 12-01 落盘的六语种实现计划，交付 POI 检索 SDK 全功能面并以北京真实产包端到端验证
+- 当日进展：
+  · Task4–Task10 七任务连发（凌晨 00:02–04:53，评审环伴随）：Task4 数据包目录扫描与懒加载缓存（fbcb8f3＋R1 775603d create 失败 error 日志/契约即时建连）；Task5 行政区索引与树接口 adminid int64（a4a88af＋R1 d3eef40 adminlist SSO 悬垂指针补强）；Task6 关键字精确检索与精排（985682b）；Task7 输入联想 prompt 短路＋不排序（d6681b4＋R1 4769c7d 空白关键字边界对齐＋机械证明）；Task8 R*Tree/GEOS 空间过滤与沿线检索（56c73de＋R1 68fde74 退化输入钳位分批精判＋R2 0869a5f 游标子句仅 geo 分页拼入＋005b134 知识沉淀两段式落位）；Task9 POI 类型面与类型过滤（d7996f7＋R1 a76613e collect_leaves 深度上限防畸形深链栈溢出）；Task10 逆地理编码与端到端收口（64a4ae7＋07431ee 知识日志）
+  · 边界钉桩：90d7776 prompt×词内引号与词尾引号边界形态（ocr 复核 suggestion 采纳）
+  · 下午实证线：54e8eef 中文数据特点 SDK 测试套件（ag-f9b827 六特点映射）；8474261 normalizer 切读 normalization rules JSON——单源化＋双实现对拍（ag-9fd46a，配套 OSMDataCompiler 侧 b506aa9 rules 表导出）；1f17b9e 真实数据端到端检索实证（ag-4d0b4b 北京产包→SDK 全检通过）
+- 当前结果：19 提交全落 master；SDK 功能面 Task4–10 交付，真实数据端到端全检通过
+- 产出依据：HXPOISearch git log（12-02 19 提交）；任务会话 ag-fe293b/f3958b/fc4454/adb528/14c0b3/2a2038/fb87cb/f9b827/9fd46a/4d0b4b；各任务 A/B/C 册评审会话
+- 遗留与下一步：六语种收尾项（Task3 FTS5 查询翻译器 12-01 已落）；残留 worktree HXPOISearch__wt-ag-99128e 待清理（hash 与母仓同源）
+
+二、OSMDataCompiler poisql 产品线五任务实施与真实数据全链报告（OSMDataCompiler 16 commits | 已完成——五任务交付＋北京全链报告落档）
+- 目标：poisql 产品线从计划到可运行交付——POI 数据编译全链（抽取→建库→打包）＋真实数据验证
+- 当日进展：
+  · 计划与侦察：8650378 产品线实现计划落盘（ag-3f1534）＋d725a01 多管线支持扩展（ag-fd57eb）＋758c80e 数据源形态侦察与知识沉淀（ag-6246cc）
+  · 五任务实施：Task1 产品线骨架与建库自检入口（4cef717，ag-7ef006）；Task2 全球行政区主数据编译器——骨架/增强/层次码/admin 包（0f2ac09，ag-6ff9da）；Task3 POI 抽取与行政区归属判定（610abc5，ag-771355）；Task4 三类检索包建库（ffcaed1，ag-ba12c8）；Task5 打包接线与端到端样例（ac1e5df，ag-a47950）
+  · 评审环：5710dd2 gjb9121 二跳键补全/pyosmium 关系成员面/osm_type/缓存身份；8728e53 F1 行名对齐显式化
+  · 收口：967ff0c 产品线文档与知识沉淀（ag-947dfe）＋1e5d8f5 external-standards 存根页清零既有 lint finding（verify 门驱动）；722f352 北京真实数据全链编译统计报告（ag-8e0732 第三单）；b506aa9 补全 en/fr/ru/fa 归一化 rules 表（ag-9fd46a，自 SDK 硬编码导出——与 HXPOISearch 8474261 同弧线单源化）
+- 当前结果：16 提交全落 master；五任务交付，北京真实数据全链编译报告落档
+- 产出依据：OSMDataCompiler git log（12-02 16 提交）；任务会话 ag-3f1534/fd57eb/6246cc/7ef006/6ff9da/771355/ba12c8/a47950/947dfe/8e0732/9fd46a；各任务评审会话（含速览 diff 轮）
+- 遗留与下一步：多管线支持扩展计划项按需排期
+
+三、HXNativeApp #484 路径管理多轮修复与航迹回放（HXNativeApp 29 commits | 进行中——#484 已合 origin/MSC-26-RW033；#486 与标记 10 件在任务分支待合批）
+- 目标：issue-agent 流水线消化缺陷队列——#484 路径管理新建缺陷多轮根修；#486 航迹回放新功能；双机并行复测标记批量落凭据
+- 当日进展：
+  · #484 路径管理多轮（9 提交）：3f723a4bc 新建四缺陷根修（检索即时过滤/返回撤线对账/预览线乱序）→56aeb9958 检索过滤槽 const 化（clang-tidy 清零）→d972eab10 撤线对账改墙钟截止（轮次计数被外部 queryRouteIds 挤兑提前耗尽）→9602e0523 B 册撤线对账清 pending 须连续两次 absent 复核→9caa13b2d ocr 评审轮五发现一轮收敛（净零漏判错行/键错位/刷新缺失/逐条撤线）→e7fa7f815 返回清图撤全部非导航态路径＋重进列表保持保存序→fcdc83ab9 终闸评审轮幽灵对剔除谓词收敛＋测试守卫元组恒假修复；配套知识 23cfb0870 路径预览线 best-effort remove 三条对账纪律＋1b2f8f427 返回清图导航设防/增量对账保保存序/地图断言取证链三则；团队合批——wangfx 05:09 PR #485、11:05 PR #493、18:25 merge issue/484-fix 入 MSC-26-RW033（含 3f723a4bc）
+  · #486 航迹回放（2 提交）：75cb4e823 航迹管理新增「回放」按钮并接入模拟导航演示＋20b513173 航迹回放链决策与 GUI 环境坑知识沉淀（origin/issue/486-fix）
+  · 双机并行复测标记 8 件：#476/#477/#479/#480/#482/#483/#491/#492（10f14c6ce/3bfe99258/d819e4475/89f58a649/298fc0a05/60c85d681/9af5b4071/ad26d03a5，分落各自 origin/issue-*-fix）
+  · 团队侧流入 10：qinchuan1 3（RDSS 1202-1 两件＋issue/470-fix #478）；wangfx 7（geodefence 删除/更新两件＋SET backup parmers＋traject pointtitle＋issue/484-fix 合批三动作 3ac64e0a2/eea500adb/6492ed598）
+- 当前结果：#484 修复线已合入 origin/MSC-26-RW033；#486 与 8 标记在任务分支待合批；会话「issue-agent 并发改为 1」（19:35）配置调优落 issue-agent 侧治理
+- 产出依据：HXNativeApp git log --all（任务分支并集、按 hash 去重）；任务会话 ag-d18dfa/da9ef4/02a68b/47d5d9/d8ae9c/38e963/8f4d6b；commit body（d972eab10 含墙钟截止根因）
+- 遗留与下一步：任务分支随团队合批；#484 团队侧验证反馈跟进；#492 等后续 INFRA-TEST 轮次续跑
+
+四、TitanNavi #395 二期增量与 #396 冲突消解（TitanNavi 15 commits | 进行中——首轮已合 master/TUAE；二期 9 提交待合；#396 嫁接待交付）
+- 目标：#395 惯组隐藏/解析闸/门禁语义二期收口；#396 集成冲突消解
+- 当日进展：
+  · #395 首轮嫁接（ac28b4dc systemsetupwidget.h 注释区双侧融合）经 wangfx PR #401（02:03 入 master）/#402（02:17 入 TUAE）合入
+  · #395 二期多轮派发（9 提交落 issue/395-fix，五轮 ag-f4d52e→53a134→e5cc93→0d4a6a→937e3f）：4c98bdbc 惯组隐藏时停收解析数据＋门禁守卫解耦 IECBP 改挂 IMVFC（ag-53a134）＋6715341c 知识三轮增补；27e653a7 ocr 轮1 findings（测试注释精度/负等待短界/静态门禁防退化）＋6a09546a 终闸 B1 closePort 门禁消息自文档化＋41c3704f 知识索引；30ef2eb8 二轮嫁接双亲 merge（ag-e5cc93）＋9f76df24 知识取舍条目（值随交付侧、机制随特性侧）；7d82e7ed 十连击门禁恒编译有效——去 IMVFC 空桩守卫开关只定首装缺省（ag-0d4a6a）＋7578394f 知识
+  · #396：38a26ddb 消解 issue/396-fix 与 master 集成冲突——嫁接双亲 merge，knowledge feedback/log 双侧条目全保留（ag-937e3f，agent-remote/issue/396-fix）
+  · 上游：TiTan TUAE hide INS first/master show INS（897ce0c0/36c1567e）；#406 已路由在途（18:36 起，尚无提交）
+- 当前结果：首轮已合入 origin/master＋origin/TUAE；二期 9 提交在 origin/issue/395-fix 待团队合批；#396 嫁接 1 提交 agent-remote 待交付
+- 产出依据：TitanNavi git log --all＋git branch --contains（分支归属直查）；任务会话 ag-f4d52e/53a134/e5cc93/0d4a6a/937e3f；.dotfiles 86e109b 经验沉淀（解析闸设计与验证三坑，issue#395 三轮）
+- 遗留与下一步：issue/395-fix 二期合批；#396/#406 交付落库
+
+五、agents-agora 治理弧线 F239–F241（agents-agora 8 commits | 已完成）
+- 目标：zombie 残值保底（F239）＋rescue 锚分名空间（F240）＋邮件面降噪（F241）
+- 当日进展：
+  · F239：612b607（agora-worker）zombie 残值保底——升级前探 env＋rescue 锚定＋通知留痕；ff975e3 知识归档 session-lifecycle §5＋索引＋日志
+  · F240：c459a26 rescue 锚分名空间——zombie 锚独立 rescue/zombie/<tid>
+  · F241：01a1ad7 邮件面降噪三腿（审批未决拍人＋终态主会话判据＋escalate 白名单）＋6fa1bf3 评审环 R1 escalate() docstring 同步白名单口径；源诊断会话「邮件误发不需要审批的邮件」（18:18）
+  · F224 门端索引 regen ×3（95234a2/25340c6/0efeedf，agorad）；「昨日运行状况统计与改进」会话（14:13）支撑
+- 当前结果：8 提交全落 master（guangbin 4＋agorad 3＋agora-worker 1）
+- 产出依据：agents-agora git log；Req: F239–F241 trailer；关联诊断会话
+- 遗留与下一步：无（当线收口）
+
+六、issue-agent daemon/monitor 健壮性（issue-agent 3 commits | 已完成）
+- 目标：daemon 鲁棒五件套；monitor registry 残值泄漏清理
+- 当日进展：a0d773f daemon robustness five-pack——git BatchMode/router decision timeout/baseline retry/noop cap/resume body（ag-af6e1a）；cae7e67 monitor registry residue reconciliation sweep——release terminal/purged 条目永久泄漏槽位（ag-bc079b）＋d5f3c2b 评审环 R2 收敛（sweep purged-release 缩窄 board 404＋compare-at-act ownership 复检）
+- 当前结果：3 提交落 main
+- 产出依据：issue-agent git log；ag-af6e1a/ag-bc079b 任务会话
+- 遗留与下一步：无
+
+七、.dotfiles 设施修复与经验沉淀（.dotfiles 43 commits | 已完成）
+- 目标：tmux update-environment 环境污染链根修；全天经验 capture 落档
+- 当日进展：
+  · tmux 环境污染链三连（源 16:43「tmux 4 pane 下 opencode 无法拖选拷贝」排障会话）：464c11b update-environment 摘除 XAUTHORITY 改全局 pin 兜底→9219502 再摘 SSH_CONNECTION/SSH_AUTH_SOCK 防 SSH 痕迹误判远程跳过本机剪贴板→f586bc0 知识沉淀 modules/tmux-update-environment.md（attach 墓碑双因子机理/证据/修复范式，ag-10188a）＋knowledge-index 行＋log ingest
+  · 86e109b 经验沉淀：惯组隐藏停收解析——解析闸设计与验证三坑（issue#395 三轮）
+  · 例行：4c108a0 nightly groom report；2944e6b agent-experience skill-uses 日志；7868cad opencode.json 尾换行补齐；memory(capture) 36 条（00:13–23:12 各弧线任务收尾捕获，含 2 条 12-01 滞后提交）
+- 当前结果：43 提交全落 master
+- 产出依据：.dotfiles git log；ag-10188a 任务会话；排障源会话
+- 遗留与下一步：无（例行线）
+------------------------------------------------
+【会话调研工作（未提交）】
+- 30 车机 CAN.txt 报错分析（Work，21:58）——车载 CAN 报错日志归因诊断（产出位置：会话 ses_dcdff9f3）
+- bushu 后端达梦数据库访问续线（Work，13:50）——12-01 bounded 连接池实施后的延续分析（产出位置：会话 ses_dce922ae5）
+- WiFi 信号两次无故消失排查（Work，16:43）——无线信号间歇消失根因排查（产出位置：会话 ses_dca53af79）
+- 107 设备 15 分钟黑屏但不能锁屏（Work，08:57）——息屏与锁屏行为异常诊断（产出位置：会话 ses_dcbe91144）
+- HXPOISearch 项目信息与状态介绍 ×2＋fork（21:56–21:57）——项目现状梳理交接（产出位置：会话 ses_dcf84e57/ses_dc8f691c）
+================================================
+数据来源：HXPOISearch、OSMDataCompiler、HXNativeApp、TitanNavi、agents-agora、issue-agent、.dotfiles 七仓 git log（2026-12-02；--all 任务分支并集、工作树按 hash 去重归母仓）、commit body、opencode 会话库 session_v2 直查（当日 130+ 会话，剔除终闸评审/vision/router 碎会话）
