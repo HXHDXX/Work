@@ -520,3 +520,103 @@ sudo bash provision_206.sh --reboot    # P2 装完内核直接重启（缺省停
 > **⚠️ CAN 拉起触发 spi_phytium_v2 内核 Oops（2026-11-26 判例，缺陷报告已提交飞腾工单渠道）**：.30 实机 CAN 拉起＋总线流量会在 16~30 秒内触发 `spi_phytium_v2` 内核 Oops（错误码 96000005，故障点 `spi_phyt_transfer_one+0x1b8`，调用栈 mcp251x `spi_write`→`spi_sync`→`spi_phytium_v2`）；后果＝CAN 发送永久 ENOBUFS＋触碰 CAN/SPI 关闭路径的进程 D 状态 SIGKILL 杀不死＋关机拖死。修复确认前 can-setup.service/phm.service 维持「手动安装、不默认启用」；新机启用 CAN 前先试探：`ip link set can0 up type can bitrate 250000`，观察 dmesg 30 秒无 Oops 再启用。
 
 > **8h 断言兼容 1.3.1 新栈（2026-11-30 .30 全新部署实测）**：GPU 六件套 1.3.1-kylin53 厂商库改名 `*_ftg`（`libEGL_ftg.so.0`）走 glvnd ICD 分发（`/usr/share/glvnd/egl_vendor.d/10_arise.json` 裸名→ldconfig 搜索路径解析，其 `NEEDED libGAL_ftg.so` 同样依赖厂商目录在搜索路径）——`00-ftg340-d3000m.conf` 仍必需，但无 `libEGL.so.1` 撞名，旧断言对新栈必误报。8h 已改双栈兼容：旧栈看 libEGL.so.1 撞名胜出，新栈看 `libEGL_ftg.so.0` 解析到厂商目录＋glvnd ICD 在位。实测 `glmark2-es2` → GL_VENDOR Phytium / GL_RENDERER Phytium FTG340 / OpenGL ES 3.2 V1.3.1 硬渲染。附同场判例：P2 重启会断 apt 反向隧道，P4 在隧道死后跑会使 qt kit pkgs_ensure 走 kit 兜底而 iU 失配（实录 46 个 iU）——重启续跑前必须重开 ssh -R 3142/3143 反向隧道，重跑即过。
+
+## CAN 随机内核崩溃修复（v10-can-fix，2026-12-03 .30 重装实装）
+
+**机理定案（2026-12-02，统一解释 V10/V11 两代崩溃）**：`spi-phytium-v2.c` 的 `transfer_one()` 将 mcp251x(CAN) 驱动私有数据误当 `spi_mem/spi_nor` 使用，`mem == nor->spimem` 无防护解引用垃圾指针（V10 实测基址 0x100000000＝mcp251x_priv 内两相邻 int 字段拼接，CAN 状态机运行后翻转 → 随机性来源；V11 实测基址 NULL）→ 内核 Oops → mcp251x 中断线程死亡 → CAN 永久 ENOBUFS。飞腾 BSP gitee 修复（07e816eb）仅覆盖第二处检查的 NULL 防护，第一处（裸奔的 `mem == nor->spimem`）与非 flash 设备误入 flash 路径的设计问题均未修。
+
+**修复原理**：本控制器总线无 SPI-NOR flash 设备，flash 命令识别路径可安全整体禁用（transfer_one 的 `mem == nor->spimem` 条件改 `if (0 && …)` 死代码）——传输走普通路径，与标准 SPI 控制器行为一致。
+
+**套件**：`206/v10-can-fix/`（机理详见其 README.md）：
+- `patch_transfer_one.py`——模式匹配补丁器（三种条件变体全覆盖，0 匹配时 FAIL 防静默）
+- `spi_phytium_v2.c`——openKylin linux-6.6-next 树源码（已随套件摆渡；设备离线不可达 gitee）
+- `build-on-device.sh`——车机一键构建（gcc/5.4 headers 由 kit dm8/debs 提供）
+- `spi-canstat-test.c`——spidev 最小传输诊断工具（隔离验证用）
+
+**部署时序**：provision 全绿（PROVISION-ALL-GREEN）之后执行：
+
+```bash
+sudo bash /home/kylin/kit-206-v10/v10-can-fix/build-on-device.sh   # 补丁+编译+装入 updates/
+sudo reboot    # sysrq 三连亦可（s→u→b）
+```
+
+**重启后验证清单**：
+
+```bash
+modinfo -n spi_phytium_v2                          # 应指向 updates/
+ip -d link show can0                               # ACPI 枚举 + mcp251x 绑定（开机自动）
+sudo ip link set can0 up type can bitrate 250000
+cansend can0 123#DEADBEEF && candump can0          # 收发正常
+dmesg | grep -c "Internal error"                   # 必须 0
+```
+
+**有效性定案**：连续生产运行 **24~48 小时**，`dmesg | grep -c "Internal error"` 持续为 0 且 CAN 在线无 ENOBUFS → 修复成立；此后按 CAN＋PHM 节启用 can-setup/phm 自启恢复生产。若期间再现随机 Internal error → 补丁未覆盖，转飞腾/麒麟工单（素材：`206-v11/工单-*.md` + 新 Oops）。
+
+**回滚**：`sudo rm /lib/modules/$(uname -r)/updates/spi_phytium_v2.ko && sudo depmod -a && sudo reboot`（恢复库存驱动=回到随机崩溃态）。
+
+**修复定案补充（2026-12-03 实机验证）**：采用 **modalias 守卫法**——`!strstr(spi->modalias,"MCP2515")` 前置在 flash 条件首，CAN 设备短路跳过类型混淆的 nor 解引用（既消崩溃、又保留 CAN 读通道）。内部回环收发验证通过、0 Internal error。源码 `206/v10-can-fix/spi_phytium_v2.c`（守卫版）已归档。注意：守卫必须前置（&& 求值左序）；`nor&&` 对 0x100000000 野指针无效。
+
+## 修复部署方案（可重复执行 · 206/v10-can-fix）
+
+**适用**：206 车机 CAN 随机内核崩溃（spi_phytium_v2 类型混淆解引用）的根治补丁部署。
+**前置**：provision_206.sh 全绿（PROVISION-ALL-GREEN）后执行；修复验证通过前不启用 can-setup/phm 自启（2026-11-26 判例）。
+
+### 路径 A：免编译直装（推荐，产物已验证）
+```bash
+sudo cp /home/kylin/kit-206-v10/v10-can-fix/ko-5.4.18-172/*.ko /lib/modules/$(uname -r)/updates/
+sudo depmod -a && sudo reboot
+```
+产物：`206/v10-can-fix/ko-5.4.18-172/`（common/v2/plat_v2 三件，5.4.18-172 aarch64，MANIFEST.txt 有完整构建信息与回滚法）。
+
+### 路径 B：源码重建（内核小版本不同/需再适配时）
+```bash
+sudo bash /home/kylin/kit-206-v10/v10-can-fix/build-on-device.sh
+# 自动：装 headers → 跑 patch_transfer_one.py(modalias 守卫前置) → 编译 → 装入 updates/ → 提示重启
+```
+
+### 部署后验证清单
+```bash
+modinfo -n spi_phytium_v2                          # 应指向 updates/
+ip -d link show can0                               # ACPI 枚举 + mcp251x 绑定(开机自动)
+sudo ip link set can0 up type can bitrate 250000   # can0 UP
+# 回环自测(无需对端, 覆盖完整 SPI 读写链路):
+# 坑②: 不要对 UP 过且有待发帧的接口执行 down（会死锁）。回环设置应在接口未 UP 过(DOWN 态)时完成，然后带 bitrate 拉起：
+sudo ip link set can0 type can loopback on && sudo ip link set can0 up type can bitrate 250000
+candump can0 &   # 后台接收
+cansend can0 123#DEADBEEF                          # 应抓到 DE AD BE EF 帧, RX/TX 计数正确
+sudo ip link set can0 type can loopback off        # 关回环
+dmesg | grep -c "Internal error"                   # 必须 0
+```
+
+### 有效性定案与回滚
+- **定案**：连续生产运行 24~48h，`dmesg | grep -c "Internal error"` 持续为 0 且 CAN 在线无 ENOBUFS → 修复成立，按 CAN＋PHM 节启用 can-setup/phm 自启恢复生产
+- **回滚**：`sudo rm /lib/modules/$(uname -r)/updates/spi_phytium_v2.ko && sudo depmod -a && sudo reboot`（回原生崩溃态）
+- **修法要点（防再错）**：守卫必须前置（`!strstr(spi->modalias,"MCP2515") &&` 在 flash 条件链首）；`nor&&` 对 0x100000000 野指针无效；不可整体禁用 flash 路径（fc85414bec 适配使 CAN 读依赖它）
+
+### 验证环节（修复部署后必做）
+
+**阶段 A · 回环自测（部署重启后立即做，无需对端）**
+```bash
+modinfo -n spi_phytium_v2                        # 确认补丁版已装载（应指向 updates/）
+# 坑②: 不要对 UP 过且有待发帧的接口执行 down（会死锁）。回环设置应在接口未 UP 过(DOWN 态)时完成，然后带 bitrate 拉起：
+sudo ip link set can0 type can loopback on && sudo ip link set can0 up type can bitrate 250000
+candump can0 > /tmp/candump-v.out 2>&1 &         # 后台抓包
+sleep 1
+for i in $(seq 1 5); do cansend can0 123#DEADBEEF; done
+sleep 1; pkill -INT candump 2>/dev/null; true
+cat /tmp/candump-v.out | head -5                 # 应见 DE AD BE EF 帧
+ip -s link show can0 | tail -4                   # RX/TX 计数应非零
+sudo ip link set can0 type can loopback off      # 关回环恢复正常模式
+dmesg | grep -c "Internal error"                 # 必须 0
+```
+
+**阶段 B · 生产压测（24~48 小时，决定性）**
+- 让车机保持 CAN 在线（协航电在线则走真实流量；否则保持回环自测周期收发）
+- 判据：`dmesg | grep -c "Internal error"` 持续为 0 且 CAN 持续在线无 ENOBUFS
+- 期间**不启用** can-setup/phm 自启（2026-11-26 判例）
+
+**阶段 C · 验收与后续**
+- 全过 → 修复成立 → `sudo cp {can-setup,phm}.service /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now can-setup.service phm.service`（恢复 main.py 生产形态；启用前先做 30 秒 Oops 试探）
+- 不过（再现随机 Internal error）→ 补丁未覆盖，转厂商工单（素材：`206-v11/工单-*.md` + 新 Oops），并按回滚条令回退库存驱动
+
+**验证记录归档**：把阶段 A 回环抓包结果与阶段 B 的 dmesg 观察结论补记到 `206/v10-can-fix/README.md`「验证记录」节，供后续部署对照。
