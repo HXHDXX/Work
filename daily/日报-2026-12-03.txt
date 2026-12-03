@@ -1,124 +1,72 @@
-工作日报 2026-12-03（自动兜底版）
+工作日报 2026-12-03（周四）
 ================================================
-
-【说明】agent 路径失败，此为脚本兜底档案版（按仓分组列提交）。
-
-### HXPOISearch（30）
-  08:10 28b2eb7 test: 28 接口真实数据（北京产包）测试套件（ag-84c802）13:11
-  09:32 c0b4e89 feat(poisql): t2s 繁→简归一表接入 zh 读表链（ag-ede85f TaskT-B）
-  09:43 afa8f0d test: 繁体查询三个断言级补强（ag-d4ce3c）
-  09:54 c492856 fix(test): trad_query_consistency 零命中改 SKIP 注明数据现实（评审环 R1-F1）
-  10:31 8279e87 test: 非中文语种检索全链 fixture（ar/fa/fr/en 检索接口级补齐，ag-b43972）
-  10:52 142f763 fix(test): 评审环 R1 三发现修复（ag-b43972）
-  11:24 e7e8b95 fix(geo): MBR 粗筛改走 poi_rtree 虚表 + EXPLAIN 回归断言（ag-b98301）
-  11:25 36c6ee6 feat(plugin): 插件面 hx_plugin_do func_name 路由实现（ag-759062）
-  11:49 3e3d1c5 fix(demo): 地区参考包补 poi_rtree/索引对齐设计 §4.2（ag-b98301 R1 ocr 发现）
-  11:50 5afbf5b fix(plugin): 评审环 R2 修复（ag-759062 三分册+ocr 裁决）
-  11:54 c493a30 docs(knowledge): geo MBR 粗筛实接 poi_rtree 决策登记（ag-b98301 R1 终闸积累）
-  13:49 618f710 test(plugin): hx_plugin_do 路由测试审计矩阵+filter 逐字段生效+双通道+错误面补强（ag-204309）
-  14:37 8fa86d8 test(bench): SDK 性能基准 poi_bench（真实包+百万级合成包，判读型报告）
-  14:56 31f8c89 fix(bench): 终闸评审修复——city 子树上界 off-by-one/argv 边界/shell 黑名单/报告口径
-  16:03 dd3ebdb test(eval): 全查询形态准确率评测 poi_eval（标注集机械反推+P@1/P@3/MRR/R@10 分类报告）
-  16:09 81741ef fix(eval): 终闸第1轮评审修复——报告转录保真+regeo判据死分支清理
-  16:55 bb63448 fix(search): 评测两缺陷修复——regeo 最近邻容限框＋kind 空名剔除/识别跳过/tie-break（ag-2c5e38）
-  16:57 1f12d01 docs(knowledge): 检索语义修订决策条入库（ag-2c5e38 积累：kind 跳过识别/regeo 最近邻/tie-break）
-  17:00 ebd77d0 docs(knowledge): 速览 suggestion 采纳——识别跳过范围措辞精确化（含空格拆分规则）
-  17:05 96ad17c fix(regeo): 终闸B册修复——容限框 50km 钳位＋候选取数 5 千行钳位（ag-2c5e38 R1）
-  17:20 fec100f test(bench): 追加三基准——插件面 hx_plugin_do 链路/regeo 修复对账/t2s 开销（ag-18626c）
-  17:29 e1be431 test(bench): 评审环 R1 修复——pluginface 预检 code:0 前缀校验+错误路径句柄释放+句柄等价性注释（ag-18626c）
-  19:28 d664e9a feat(poi_package): libsimple 运行时路径——dladdr 推导插件 .so 同目录随包分发路径优先加载，两级回退各记告警，全败 zh 建连失败 err 上抛 create（ag-fecef9）
-  19:32 09322cc chore: file-list.txt 发布终核——补登记构建必需件 CMakeLists+cmake（ag-9d2f20）
-  19:45 473a5e8 fix(poi_package): 评审环 R1——zh 失败路径 db() 重入消除（首调结果复用）+ dladdr 推导 _WIN32 守卫（ag-fecef9）
-  20:02 0a843d6 fix(poi_package): 评审环 R2——err 双因表述防根因误归因＋zh open 失败根因日志＋_WIN32 措辞与头注释契约精确化（ag-fecef9）
-  20:16 2952c12 feat(plugin): 插件面 zmq 双模接线——宿主注入 zmq_ctx 启动 inproc://hx.msgbus.poi REP 查询线程服务，信封 {func,params,json} 复用 process 路由，nullptr 纯直调不变（HXGuidance 先例形态；ag-23a2de）
-  21:27 1a6fdfb fix(zmq_service): 评审环 R2/R3——工作线程异常屏障（逃逸即 terminate，空帧回发保 REP 交替闭合）＋测试周期隔离 fresh ctx（zmq_close 端点注销经 reaper 异步，同 ctx 立即重绑 EPERM 竞态重负载必现）＋REQ 5s RCVTIMEO＋ctest TIMEOUT 挂死护栏（ag-23a2de）
-  21:47 8ec63fa fix(zmq_service): 评审环 R4——multipart 请求同消息尾帧排空（REP 多帧收全前拒发 EFSM，尾帧误喂 handler 致状态机错账；排空后单帧回发，单帧 REQ 契约形态无感）（ag-23a2de）
-  21:48 8e82d67 docs(knowledge): poi-search-api 增 zmq 双模通道节——REP EFSM 排空语义/reaper 端点注销竞态/线程异常屏障/静态 libzmq 链接闭包（ag-23a2de ingest）
-
-### .dotfiles（26）
-  02:07 43e838b fix(agent-experience): mechanical fixes per lint (14 findings)
-  02:10 8915d0a chore(agent-experience): unify synonymous tags (2 pairs, 4 files)
-  02:11 110f8a3 feat(agent-experience): add cold proposals 20261203
-  02:16 52797b5 feat(agent-experience): nightly groom report 2026-12-03
-  02:19 9a66e15 memory(capture): 20261203-021940-77a8
-  02:25 b243e62 docs(agent-experience): groom report 2026-12-03 final state
-  02:25 cf5fbc6 fix(agent-experience): normalize INDEX tag column spacing (4 rows)
-  09:13 e4ec9d3 memory(capture): 20261203-091341-07fa
-  09:34 e4adc0b memory(capture): 20261203-101500-e85f
-  10:58 436a896 memory(capture): 20261203-105818-9cdb
-  11:42 e20dbe6 memory(capture): 20261203-114221-3c70
-  11:52 42c5f45 memory(capture): 20261203-121100-a7f3
-  14:10 4785625 memory(capture): 20261203-141052-d624
-  14:59 8668177 memory(capture): 20261203-145856-bcf0
-  15:57 8451993 memory(capture): 20261203-160700-3392
-  16:21 19cb97a memory(capture): 20261203-162134-3c02
-  16:34 6257a3f memory(capture): 20261203-163445-d31e
-  17:35 5069362 memory(capture): 20261203-180500-a1b2
-  17:35 8f1f437 memory(capture): 20261203-180600-c3d4
-  17:54 86cba36 memory(capture): 20261203-175404-6924
-  18:16 4590643 memory(capture): 20261203-181633-b31a
-  20:02 76a2ff4 memory(capture): 20261203-200127-f457
-  20:05 0d4e3d4 memory(capture): 20261203-200534-9f76
-  20:33 69c1ab4 memory(capture): 20261203-203310-b98c
-  20:40 0ca7155 memory(capture): 20261203-204016-05f3
-  21:48 70e9819 memory(capture): 20261203-214822-8c51
-
-### TitanNavi（23）
-  01:21 43c952a1 Merge pull request 'issue/396-fix' (#407) from issue/396-fix into master
-  05:24 e5f41c28 Merge pull request 'issue/397-fix' (#414) from issue/397-fix into master
-  06:44 ab44e2ec Merge pull request 'issue/397-fix' (#415) from issue/397-fix into master
-  08:40 aff4e142 issue#396: transFVItoDHV 坐标转换块抽独立函数 fviEcefVelocity（纯可读性重构，行为零变化——量级识别/量程守卫/ENU→ECEF 旋转算式原式搬移，坏值整句丢弃语义不变，wangfx 评审意见）14:01
-  10:29 e7c940e7 fix(leftbar): 左侧菜单按钮高度与字号按语言集中参数化（issue#397）
-  10:37 221109c5 docs(issue-agent): qss-styling 增补左栏按钮度量调参表契约与重抛覆写显式约束坑
-  10:48 221cf9a7 build(linux): 无 GL dev 环境全新 configure 兜底——GLVND 运行库显式指认＋vendored Khronos 头（issue#397）
-  11:59 22a02ccc fix(uibuttons): 多页面按钮中文高度补漏——内容盒 40 兜底，非 zh 清控件样式回落 css（issue#397）
-  12:00 9becfed1 docs(issue-agent): qss-styling 增补各页按钮中文兜底辖域契约与内容盒不变量坑
-  12:45 18193940 fix(uibuttons): 按钮中文兜底 sweep 根改顶层 stackedWidget，补齐四大直挂页（issue#397）
-  12:45 9ef26047 docs(issue-agent): qss-styling 增补 sweep 根选错层全量漏扫坑与全树根契约（issue#397）
-  12:54 37511d29 test(issue-agent): 修正测试注释 PBM_ 覆盖面措辞与 .ui 实况一致（issue#397）
-  13:03 3d91411d Merge pull request 'issue/397-fix' (#416) from issue/397-fix into master
-  13:19 cf8c2ea3 set btn height font size
-  13:46 6c1a0c36 fix(uibuttons): zh 页面按钮高度一表全局随调参表，60 为无裁字下限（issue#397）
-  13:54 a0c3198b docs(issue-agent): qss-styling 增补调参表旁路与交付链标记取证坑（issue#397）
-  14:06 b34d1e4f test(issue-agent): 澄清生产序列描述——主题首抛在 setupUi 内先于 sweep（issue#397）
-  15:10 e5eec566 fix(uibuttons): r5 zh 页面按钮字号随调参表，对话框 OK/Cancel/保存补辖（issue#397）
-  15:11 c5d45955 docs(issue-agent): qss-styling 增补 r5 字号随表辖域与断言指纹鉴别力坑（issue#397）
-  15:18 560ad58c docs(issue-agent): 纠正 ChoseSaveFolder 辖域叙述——父子链本在主窗 sweep 根内，自 sweep 定位改幂等冗余防御（issue#397 终闸 A 册 warning）
-  15:27 fb9017ce docs(issue-agent): 纠正 sweep 辖域叙述残留偏差——languageChanged 同参重跑，autoMessageBoxWidget 够不到根的判据是父链非创建时点（issue#397 R3 复审 suggestion）
-  21:25 97aec2a3 fix(track): 选色弹窗左列裁剪改稳健判定——语言无关结构匹配＋className 包含匹配
-  21:46 3d83e385 docs(issue-agent): 选色弹窗左列裁剪稳健判定经验入知识库——qtbase 翻译击穿文本判定坑
-
-### HXNativeApp（12）
-  00:43 6c16fa0d add file 1202-2 (#495)21:30
-  00:46 399e349a issue/488-fix (#496)
-  05:30 fa669f70 issue/497-fix (#498)
-  10:04 454c0234 update traj btn style
-  13:11 29f09727 issue/499-fix (#501)
-  17:23 7be486d6 fix(sdk): ZTI 第5字段 other→pos_code_status 对齐 HXNmeaParser e6b3e51 (ag-b42bbd)
-  19:20 62f6e94e test(gate): ZTI 残余白名单门脚本
-  20:07 9814201b test(gate): ag-b14635 verify_tts 门脚本落盘（派发方登记 verify_cmd，逐字照录）
-  20:22 e9fc7511 fix(sdk): NmeaService 析构不再回触已亡 SDK——容器静态析构 unordered 序 teardown SEGV 修复 (ag-b14635)
-  20:29 a8be7554 fix(rnss): ZTI pos_code_status 两处值映射反转修正（ag-c6e842）
-  20:29 e79ea85b test(gate): ZTI pos_code_status 对话框门脚本（ag-c6e842）
-  21:03 db9e1cc3 fix(app): 状态栏军民码图标改 ZTI 单源驱动（ag-dbac91）
-
-### lib-HXNmeaParser（4）
-  16:33 2fcdf42 chore(release): publish HXNmeaParser android e6b3e51 (source e6b3e51)16:48
-  16:33 4e596eb chore(release): publish HXNmeaParser linux e6b3e51 (source e6b3e51)
-  16:33 a992589 chore(release): publish HXNmeaParser oh e6b3e51 (source e6b3e51)
-  16:33 fa987ca chore(release): publish HXNmeaParser windows e6b3e51 (source e6b3e51)
-
-### OSMDataCompiler（3）
-  09:11 2c556d9 feat(poisql): t2s 繁→简归一表接入 normalize zh 读表链（ag-addfb1 繁体查询支持）20:38
-  11:24 2d7d477 fix(poisql): poi 表补 poi_lnglat(lng,lat) 组合索引 + schema 断言同步（ag-b98301）
-  11:54 81bd5b4 docs(poisql): 双保险措辞收口——SDK rtree 硬依赖与组合索引兜底面分清（ag-b98301 R1 终闸 B 册）
-
-### Work（1）
-  11:28 9104936 docs(dm8): record CAN spi-phytium type-confusion fix and deployment scheme22:13
-
-### issue-agent（1）
-  18:08 0d468f2 fix(router): budget 1500s + half-open circuit self-heal (ag-214b89)15:41
-
-### HXNmeaParser（1）
-  16:32 e6b3e51 fix(zti): 第5字段 other→pos_code_status——定位码型状态，对齐表2-2-2-22备注列 (0=J码/1=民码/2=J码不可用)18:51
-
+【今日概览】共 111 次提交，涉及 11 仓：
+主线：HXPOISearch(31)、.dotfiles(27)、TitanNavi(21)、HXNativeApp(16)、lib-HXNmeaParser(5)、OSMDataCompiler(4)、HXNmeaParser(2)、Work(2)、issue-agent(1)、agents-agora(1)、carkeyboard-KylinV10(1)
+- 今日工作：poi SDK 收口日——HXPOISearch 插件面双通道（hx_plugin_do func_name 17 面路由＋zmq 双模接线 inproc REP 线程服务）＋评测/基准双体系（poi_eval 全查询形态准确率 P@1 77.4%＋poi_bench 真实包/百万合成双档）＋三平台构建验证报告＋libsimple 打包运行时路径，31 提交全落 master；HXNativeApp ZTI 第5字段三仓对齐（HXNmeaParser 源头修正＋lib-HXNmeaParser 四平台发布＋应用侧合批）＋值映射反转修正＋NmeaService 析构序 SEGV 修复＋军民码图标 ZTI 单源＋#502 路径列表保存序修复在途；TitanNavi #397 按钮高度字号参数化 15 提交经三次 PR 合批＋#396 坐标转换增量；流水线治理三单（issue-agent router 健壮性、agora-dispatch skill 开工纪律、QPA 指针注入测试支撑）；Work 交付 30 车机 CAN 驱动修复套件（2h 双向 soak 实证）。
+- 整体进度：HXPOISearch 31 提交全落 master（tip 3982573 构建验证报告）、OSMDataCompiler 4 提交全落 master（t2s 编译器侧/组合索引/language 拒错配套）；HXNativeApp 自研 11——ZTI 修正 4 提交与军民码图标 2 提交已入 origin/MSC-26-RW033 合批线（图标线经重基，origin tip＝8849e650）、NmeaService 析构 3 提交在本地任务线未入 origin、#502 修复＋知识 2 提交在任务分支在途，团队侧 5 提交流入；TitanNavi 自研 16——#396 增量 1 与 #397 修复线 15 全经 wangfx PR #414/#415/#416 入 agent-remote/master，#418 今晚曾产出 2 提交后任务环境回收重置待重派；HXNmeaParser 2 与 lib-HXNmeaParser 5 提交全落；issue-agent/agents-agora/carkeyboard 各 1 提交落位；Work CAN 套件已完成实证；.dotfiles 27 提交全落（groom 6＋capture 21）。
+- 风险阻塞：无硬阻塞；bushu DM 连接池验收线（昨报遗留）当日无提交；TitanNavi #406（昨报已路由）当日无产出；#418 曾产出后环境重置需重派。
+- 明日重点：HXNativeApp #502 终态收口与本地 MSC-26-RW033 待推部分跟进；TitanNavi #418 重派重做与 #406 产出跟进；poi 评测 7 项问题登记排期（pinyin 长串切分塌缩 P@1 68%、kind 空名行压顶 48%）；bushu DM 验收收口。
+------------------------------------------------
+【工作详录】
+一、HXPOISearch poi SDK 插件面与评测体系收口弧线（HXPOISearch＋OSMDataCompiler 35 commits | 已完成——全落 master）
+- 目标：poi 检索 SDK 从功能面走向交付面——插件路由通道、准确率/性能度量体系、多语种覆盖与打包健壮性
+- 当日进展：
+  · 插件面双通道：36c6ee6 hx_plugin_do func_name 路由实现（ag-759062）——plugin_::process 模板桩转正 17 func_name 路由，响应统一 {"code":0,"msg":"ok","data":...}，15 用例契约钉防，ASAN Test 15/15 绿；5afbf5b 评审环 R2（三分册＋ocr 裁决）；618f710 测试审计矩阵补强（filter 逐字段/双通道/错误面，ag-204309）；2952c12 zmq 双模接线（ag-23a2de）——宿主注入 zmq_ctx 启动 inproc://hx.msgbus.poi REP 查询线程服务，信封 {func,params,json} 复用 process 路由，nullptr 纯直调不变（HXGuidance 先例形态）；1a6fdfb 评审环 R2/R3——工作线程异常屏障＋测试周期隔离 fresh ctx（zmq_close 端点注销经 reaper 异步，同 ctx 立即重绑 EPERM 竞态）＋REQ 5s RCVTIMEO＋ctest TIMEOUT 挂死护栏；8ec63fa R4——multipart 尾帧排空（REP EFSM 错账根修）；8e82d67 zmq 双模通道节知识入库
+  · 评测与基准：dd3ebdb poi_eval 全查询形态准确率评测（ag-d6d40d）——gen_eval_set.py 机械反推 10 形态×50=500 cases，P@1/P@3/MRR/R@10 分类报告，总表 P@1 77.4%（exact/t2s/width/admin 100%、regeo 10%、pinyin 68%、kind 48%），不合格 Top20＋7 项问题登记；81741ef 终闸第1轮修复＋bb63448 评测两缺陷修复（regeo 最近邻容限框＋kind 空名剔除/识别跳过/tie-break，ag-2c5e38）＋96ad17c 终闸 B 册钳位（容限框 50km＋候选 5 千行）＋1f12d01/ebd77d0 知识入库；8fa86d8 poi_bench SDK 性能基准（ag-e4ec66）——9 基准项 p50/p95/p99/QPS，真实包 38993 行 9 包＋合成 100 万行两档判读型报告；31f8c89 终闸修复（city 子树 off-by-one 等）；fec100f/e1be431 追加三基准（插件面链路/regeo 对账/t2s 开销，ag-18626c＋R1）
+  · 多语种与 fixture：28b2eb7e 28 接口真实数据（北京产包）测试套件（ag-84c802）；c0b4e89 t2s 繁→简归一表接入 zh 读表链（TaskT-B，ag-ede85f，配套 OSMDataCompiler 2c556d9a 编译器侧同弧线）＋afa8f0d 繁体三断言补强（ag-d4ce3c）＋c492856 零命中改 SKIP 注明数据现实（R1-F1）；8279e87 非中文语种 ar/fa/fr/en 检索全链 fixture（ag-b43972）＋142f763 评审 R1 修复
+  · 空间索引：e7e8b95 MBR 粗筛改走 poi_rtree 虚表＋EXPLAIN 回归断言（ag-b98301）＋3e3d1c5 地区参考包补齐＋c493a30 决策登记；OSMDataCompiler 侧 2d7d477 poi_lnglat(lng,lat) 组合索引＋schema 断言＋81bd5b4 双保险措辞收口
+  · 打包与发布：d664e9a libsimple 运行时路径（ag-fecef9）——dladdr 推导插件 .so 同目录随包分发优先加载、两级回退告警；473a5e8/0a843d6 评审环 R1/R2（db() 重入消除＋_WIN32 守卫＋err 双因表述）；09322cc file-list.txt 发布终核（ag-9d2f20）；3982573 三平台构建验证报告（ag-80a920）——Android/OHOS 绿、Windows 编译阻断（GetObject 宏碰撞＋mkdtemp 缺失）、FTS5/RTREE 全平台符号落实、libsimple 10 变体齐备；OSMDataCompiler e2a6a6d build_dbs 入口 language 拒错防线（ag-794562）
+- 当前结果：35 提交全落 master（两仓 tip 分别 3982573 22:13/e2a6a6d 18:51）
+- 产出依据：HXPOISearch/OSMDataCompiler git log＋commit body；任务会话 ag-84c802/ede85f/d4ce3c/b43972/759062/204309/b98301/e4ec66/18626c/d6d40d/2c5e38/fecef9/9d2f20/23a2de/80a920/addfb1/794562；评测报告 docs/superpowers/reports/2026-12-03-relevance.md 与 2026-12-03-bench.md
+- 遗留与下一步：评测 7 项问题登记按需排期（pinyin libsimple 长串切分塌缩、kind 空名行压顶、regeo 语义/错包）；Windows 编译阻断两件（GetObject 宏碰撞＋mkdtemp 缺失）；非中文语种六语种矩阵收尾
+二、HXNativeApp ZTI 第5字段三仓对齐与析构序修复（HXNativeApp＋HXNmeaParser＋lib-HXNmeaParser 23 commits | 进行中——修正线与图标线已入团队合批，析构线待推，#502 在途）
+- 目标：ZTI 第5字段 other→pos_code_status 语义修正贯通源库/SDK/应用三仓；消化 tts teardown SEGV 与军民码图标两缺陷；#502 路径列表保存序装载
+- 当日进展：
+  · ZTI 第5字段线：e6b3e51 HXNmeaParser 源头修正——定位码型状态对齐表 2-2-2-22 备注列（0=J码/1=民码/2=J码不可用）＋786e0ab SDK 头文档表行对齐（ag-943bbf）；lib-HXNmeaParser e6b3e51 四平台发布（android/linux/oh/windows）＋d036963 header sync；HXNativeApp 7be486d6 NmeaService＋应用侧对齐（ag-b42bbd）
+  · ZTI 值映射反转：a8be7554 posmodeswitchdlg＋timinginfodialog 两处值映射反转修正（ag-c6e842）＋62f6e94e/e79ea85b 残余白名单与对话框门脚本
+  · NmeaService 析构序：e9fc7511 teardown SEGV 根修——容器静态析构 unordered 序不再回触已亡 SDK（ag-b14635）＋9515a526 坑位知识＋9814201b verify_tts 门脚本落盘（派发方登记 verify_cmd 逐字照录）
+  · 军民码图标：db9e1cc3 状态栏军民码图标改 ZTI 单源驱动（ag-dbac91，消 issue#63 前提失效 O2）＋9b918037 J_Un 超窗落点知识表行对齐（评审 B-W1）——经重基入团队合批线（origin tip＝8849e650）
+  · #502 路径列表保存序：475d4111 路径列表冷启动按保存序装载而非文件名序（issue#502）＋43fbc58c 存储序三层契约与 createdAt 持久化坑位知识（ag-473858，任务分支在途）
+  · 团队侧流入 5：qinchuan1 2（add file 1202-2 #495、issue/488-fix #496）；wangfx 3（issue/497-fix #498 05:30、issue/499-fix #501 13:11、update traj btn style）
+- 当前结果：ZTI 修正 4 提交（7be486d6/a8be7554/62f6e94e/e79ea85b）与军民码图标 2 提交已在 origin/MSC-26-RW033 合批线（图标线经重基）；NmeaService 析构 3 提交在本地任务线未入 origin；#502 修复＋知识 2 提交在任务分支在途（工作树在役，终闸待跑）
+- 产出依据：三仓 git log＋branch --contains 直查；任务会话 ag-b42bbd/943bbf/c6e842/b14635/dbac91/473858/9000af/cbc953
+- 遗留与下一步：本地 MSC-26-RW033 待推部分跟进；#502 终态收口与团队合批
+三、TitanNavi #397 按钮度量参数化收口（TitanNavi 21 commits | 进行中——#396/#397 已入合批线，#418 产出回收待重派）
+- 目标：#397 各页面按钮高度/字号按语言集中参数化多轮收口；#396 坐标转换评审增量；#418 选色弹窗精简（在途重置）
+- 当日进展：
+  · #396 增量：aff4e142 transFVItoDHV 坐标转换块抽独立函数 fviEcefVelocity（纯可读性重构行为零变化，wangfx 评审意见，ag-f9b7b3）——入 agent-remote/master
+  · #397 修复线 15 提交（fix 6/test 2/docs 7）：e7c940e7 左侧菜单按钮高度与字号按语言集中参数化→22a02ccc 多页面中文高度补漏（内容盒 40 兜底，非 zh 清控件样式回落 css）＋18193940 按钮中文兜底 sweep 根改顶层 stackedWidget 补齐四大直挂页→6c1a0c36 zh 按钮高度一表全局随调参表（60 为无裁字下限）→e5eec566 r5 页面按钮字号随调参表＋对话框 OK/Cancel/保存补辖→221cf9a7 无 GL dev 环境全新 configure 兜底（GLVND 运行库显式指认＋vendored Khronos 头）；qss-styling 知识 7 条（调参表契约/重抛覆写/兜底辖域/sweep 根契约/旁路取证/r5 辖域/断言指纹鉴别力）；wangfx 三次 PR 合批 #414（05:24）/#415（06:44）/#416（13:03）issue/397-fix 入 master——全部 15 提交经 agent-remote/master 验证在合
+  · #418 选色弹窗（今晚）：曾产出 97aec2a3 航迹编辑选色弹窗左列裁剪改稳健判定（语言无关结构匹配＋className 包含匹配，ag-f16214）＋3d83e385 qtbase 翻译击穿文本判定坑知识——终闸 R2 评审后任务环境回收、issue/418-fix 重置回基线（3d91411d），两提交随环境离枝待重派重做
+  · 团队侧流入 5：wangfx 4 merges（#407/#414/#415/#416）＋TiTan set btn height font size
+- 当前结果：#396 增量与 #397 修复线全量在 agent-remote/master（tip 3d91411d）；#418 已重置待重派
+- 产出依据：TitanNavi git log＋branch --contains/merge-base --is-ancestor 直查；任务会话 ag-f9b7b3/f16214 及各终闸评审会话
+- 遗留与下一步：#418 重派重做；#406（昨报路由）产出跟进
+四、Work 30 车机 CAN 驱动修复套件（Work 2 commits | 已完成——修复实证 2h soak 通过）
+- 目标：30 车机 CAN 报错（spi_phytium_v2 类型混淆崩溃：mcp251x CAN 驱动数据被误读为 spi_nor flash，nor->spimem 悬垂解引用）修复交付
+- 当日进展：9104936 CAN spi-phytium type-confusion 修复与部署方案记录（docs(dm8)）；e7d373b v10-can-fix kit——modalis 短路守卫前置（CAN 寄存器读走正常半双工路径）＋三模块联建脚本（common+v2+plat_v2 防 CRC 不匹配破坏 SPI 总线创建）＋幂等 patcher＋5.4.18-172 预编译 .ko 三件＋2h 双向 soak（71010 帧 RX=TX=35508 byte-exact、0 Internal error）＋INSTALL.md 部署工单（路径 A 预装/路径 B 源码重建＋回滚）
+- 当前结果：修复经 2h 双向 soak 实证；部署工单与预编译产物齐备
+- 产出依据：Work git log（9104936/e7d373b）＋commit body；配套会话 30车机CAN.txt 报错分析（fork）、can-loopback-test.sh 测试、车机CAN持续通信脚本
+- 遗留与下一步：现场部署按 INSTALL.md 路径执行，反馈跟进
+五、.dotfiles 夜间治理与全天经验沉淀（.dotfiles 27 commits | 已完成——例行线）
+- 目标：经验库夜间 groom 波次；全天任务收尾经验 capture 落档
+- 当日进展：夜间治理弧线 6——43e838b4 lint mechanical fixes（14 findings）、8915d0a 同义标签统一（2 对 4 文件）、110f8a3 cold proposals 20261203、52797b5 nightly groom report、b243e62 groom report final state、cf5fbc6 INDEX tag 列空格规范化；memory(capture) 21 条（02:19–22:03 各弧线任务收尾捕获）
+- 当前结果：27 提交全落 master
+- 产出依据：.dotfiles git log；夜裁判波/治理 Wave 会话（02:26–02:29）
+- 遗留与下一步：无（例行线）
+六、流水线治理与测试支撑三单（issue-agent＋agents-agora＋carkeyboard-KylinV10 3 commits | 已完成）
+- 目标：issue-agent router 健壮性；agora-dispatch 派发纪律根治；GUI 回归测试指针注入支撑
+- 当日进展：issue-agent 0d468f2 router budget 1500s＋半开电路自愈（ag-214b89）；agents-agora be0236d4 agora-dispatch skill 固定尾增补开工纪律——dispatched 长驻误读根治（ag-79ec8c 溯源：worker 首笔工具调用前长驻被误读卡死）；carkeyboard-KylinV10 fe895daa QPA 级指针注入＋可见性控制（GUI 回归测试支撑，配套 484 回归测试日志）
+- 当前结果：3 提交分别落 issue-agent main/agents-agora master/carkeyboard master
+- 产出依据：三仓 git log；任务会话 ag-214b89/ag-79ec8c；gui-test-484-regression.log
+- 遗留与下一步：无
+------------------------------------------------
+【会话调研工作（未提交）】
+- NMEA 军码与民码判断（HXNativeApp，21:59）＋军码与民码的区分方法（HXNmeaParser，16:34）——军/民码判定语义梳理，支撑 ZTI pos_code_status 单源改造与 J_Un 知识条（产出位置：会话 ses_dc4fb4446/ses_dc4fd7160）
+- HXAppPlatform 未推送的 ff remote 库（16:34）——各仓 ff 远端滞留提交状态盘点（产出位置：会话 ses_dc4f5cb63）
+- Worker ag-d6d40d 派发状态卡住根因排查（Work，16:46）——派发链卡住归因诊断（产出位置：会话 ses_dc53c1fbc）
+- Agent harness 环境搭建与改进对比（Work，15:03）——harness 方案横向对比（产出位置：会话 ses_dc66b1ccd）
+- 车机 CAN 持续通信脚本（carkeyboard-KylinV10，18:48）——CAN 持续通信脚本设计（产出位置：会话 ses_dc47cd1f3）
+- WiFi 信号两次无故消失排查续线（Work，08:54 更新）——无线间歇消失根因续查（产出位置：会话 ses_dca53af79）
+- HXPOISearch 项目信息与状态介绍（21:54）——项目现状梳理交接（产出位置：会话 ses_dcf84e570）
+================================================
+数据来源：HXPOISearch、OSMDataCompiler、HXNmeaParser、lib-HXNmeaParser、HXNativeApp、TitanNavi、Work、.dotfiles、issue-agent、agents-agora、carkeyboard-KylinV10 十一仓 git log（2026-12-03 23:2x 快照；当日活跃 ref 逐支 walk＋--all 并集，工作树按 hash 去重归母仓、重基副本按作者时间＋主题去重计 1；日报自身提交 bbe4a5e 不计入；#418 已离枝 2 提交不计入）、commit body、opencode 会话库 session_v2 直查（当日 110+ 会话，剔除终闸 A/B/C 册评审与 router 碎会话）
