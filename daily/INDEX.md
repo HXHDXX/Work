@@ -1,6 +1,6 @@
 # 日报索引
 
-> 自动生成：`python3 scripts/daily-index.py`（覆盖本文件）。共 202 篇，2026-04-03 ~ 2026-12-02。
+> 自动生成：`python3 scripts/daily-index.py`（覆盖本文件）。共 203 篇，2026-04-03 ~ 2026-12-03。
 
 ## 主题索引（按工作线关联各日）
 
@@ -268,3 +268,4 @@
 
 - [2026-12-01](日报-2026-12-01.txt)：HXNativeApp issue 群修复与双机并行复测；carkeyboard-KylinV10 fcitx5-qt 前端新线；HXPOISearch poi-region-pack 知识沉淀与实现计划；agents-agora 治理弧线 F234–F238 与 installer；issue-agent 通道治理与面板大白话化；TitanNavi #395 合入与 IMVFC 语义改版；.dotfiles 经验沉淀与设施修复
 - [2026-12-02](日报-2026-12-02.txt)：HXPOISearch poi-region-pack SDK 七任务连发与真实数据实证；OSMDataCompiler poisql 产品线五任务实施与真实数据全链报告；HXNativeApp #484 路径管理多轮修复与航迹回放；TitanNavi #395 二期增量与 #396 冲突消解；agents-agora 治理弧线 F239–F241；issue-agent daemon/monitor 健壮性；.dotfiles 设施修复与经验沉淀
+- [2026-12-03](日报-2026-12-03.txt)：（旧格式无工作线标题，见原文）
