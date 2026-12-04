@@ -1,0 +1,83 @@
+工作日报 2026-12-04（周五）
+================================================
+【今日概览】共 150 次提交，涉及 9 仓：
+主线：HXNativeApp(19)、agents-agora(19)、carkeyboard-KylinV10(17)、TitanNavi(12)、OSMDataCompiler(12)、lib-HXPOISearch(12)、Work(7)、HXPOISearch(4)、.dotfiles(48)
+- 今日工作：POI 检索全链贯通日——HXPOISearch 插件面收敛 hx_plugin_do 直调唯一形态（删 ZMQ REP 通道、HX_POI_DATA_PATH 必填防空数据静默降级）并三轮四平台发布；HXNativeApp 接入装载链（HXPluginChain DSL）＋PoiSearchService 17 路由 typed wrapper＋单测/面板/GUI 测试三层资产化；OSMDataCompiler 落地地区包层次码命名＋--poi-region/--poi-lang 过滤＋全国共享件单源编译，交付 beijing-map-data.tar 378M。车载键盘面板事件链路全天 17 提交迭代（X-poll→注入→D-Bus 转发多方案演进）；206 镜像部署收口（CAN/hx-ADAS 自启并入 provisioning＋CAN 补丁确定性校验＋.30 重部署判例落档）；agents-agora 编排面七特性落地（F242–F248）；TitanNavi #418/#419 经 PR 合入；issue#507 回放控制面板在任务分支推进。
+- 整体进度：HXPOISearch 4 提交全落 master（tip 5777dbf）＋lib-HXPOISearch 12 发布提交（997f923/41646f0/5777dbf 三源×四平台）；HXNativeApp 自研 17——POI 线 12 与串口日志 1 已落 master（tip 30cc7f91 21:07）、回放面板 4 提交在 ag-182685 任务分支（工作树在役未并 master）、团队侧 2 流入（#503/#506）；carkeyboard-KylinV10 17 提交全推 origin/feat/ukui-qt-frontend（tip 15b457c）未并 master；TitanNavi 自研 6 经 wangfx PR #420/#422/#423/#425/#426 合入 tt400/tt419/master；OSMDataCompiler 12 提交全落 master（tip c2e9f62，三任务链 ag-ab0971→ag-958913→ag-f647c3 全 closed）；Work 7 提交全推 origin（tip cb4e66c）；agents-agora 19 提交（自研 12＋agorad 门端 7）；.dotfiles 48 全落（夜间 groom/judge 2＋capture 46）。
+- 风险阻塞：CANalyst-II 分析仪 16:33:37 从 USB 总线掉线，双通道并发复测待物理重插拔（CAN 补丁 verify 长测依赖）；HXNativeApp issue#504 标题为空、正文仅「继续」，Router 已发问待作者澄清目标；carkeyboard 事件链路方案多次推翻（core-X 路由被 revert）终态 D-Bus 方案稳定性待长测实证；昨报遗留 bushu DM 连接池验收线当日无提交。
+- 明日重点：issue#507 回放面板任务分支终闸与合入 master；carkeyboard 终态方案真机长测与合入评估；CAN 分析仪重插拔复测＋v10 CAN 补丁 verify 收口；POI 线 SDK 侧已知限制裁决（sendRequest 失败回收）。
+------------------------------------------------
+【工作详录】
+一、POI 检索插件链路与车机接入（HXPOISearch＋lib-HXPOISearch＋HXNativeApp 28 commits | 已完成——插件与 POI 线全落 master，测试三层绿）
+- 目标：POI 检索从插件契约到车机可用——插件面收敛、四平台发布、HXNativeApp 装载接入与 SDK 封装、测试三层资产化
+- 当日进展：
+  · 插件契约收敛（HXPOISearch 4）：41646f0 插件面接线 HX_POI_DATA_PATH 必填环境变量——缺失/空→nullptr＋spdlog error，消除空数据静默降级（ag-703570）；5777dbf 删专属 ZMQ REP 通道、插件面收敛 hx_plugin_do 直调唯一形态（ag-78f141，libzmq 及 gnutls/hogweed 等 8 个传递依赖静态闭包随删，头文件三运行模式改两种）；997f923 demo 链接顺序修复——静态 libsqlite3.a 依赖 dlsym、-ldl 后置（check/linux asan demo 失败根因）；3123f58 头文件补使用说明层＋92 行纯注释（架构/运行模式/环境依赖/使用流程，接口注释零改动）
+  · 发布（lib-HXPOISearch 12）：997f923/41646f0/5777dbf 三源各发 android/oh/windows/linux 四平台共 12 包
+  · 装载与部署（HXNativeApp）：a82ddaa3 HXPOISearch 接入装载链——HXPluginChain DSL 构建器收敛拼装、第 8 插件必填 env（新旧 DSL 字节级 diff 全同、POI REP 绑定 inproc://hx.msgbus.poi 运行时冒烟实证）；cecbd355 checker/compiler 容器挂载 lib-HXPOISearch 兄弟仓（ag-1e6e53 授权扩界，缺挂载则 copy-from-list 静默 skip）；eb222688 部署投递 libplugin-HXPOISearch＋libsimple
+  · SDK 封装与测试：fa2a18d7 PoiSearchService 17 路由 typed wrapper＋MapApiTest「POI 检索」分类（ag-492594，test_poisearchservice 22 例绿）；fa02eb11 filter 六维组合用例（ag-01f81c）；b6fa3c02 kind_list 改实测 kind 码 [1,5]——11000 系误猜 GJB 码致 0 命中（TestBridge 复验 10 条）；299ce79f sendRequest=false 失败回调保证（deferReject 范式恰好一次）＋order 用例（ag-7fc932）；4214f338 ocr 裁决三修复——FAIL 守卫升 func 级＋defer 投递单测（POI 25/25 绿）；30cc7f91 POI 面板完整 GUI 测试资产化（ag-a2bbf7，27 按钮在场/12 断言键全 PASS，pytest 7 passed 28.84s）
+  · 知识沉淀：11f857c build-discipline 面板验收三坑（--with-panel 门覆盖缺口/AUTOMOC 陈旧态/TestBridge Release-OFF）；c64f7c44 hx_plugin_zmq_context 表述补准；7a8972d3 STALE TEST BINARY 守卫坑 ingest
+- 当前结果：数据包→插件→发布→装载→SDK→单测/面板/GUI 测试全链贯通；POI 域单测 25/25 绿、GUI pytest 7 passed
+- 产出依据：四仓 git log＋commit body；lib-HXPOISearch 发布目录 plugin-HXPOISearch-{android,linux,oh,windows}；会话 ag-99042a/703570/78f141/1e6e53/492594/01f81c/7fc932/a2bbf7
+- 遗留与下一步：SDK Impl::sendRequest 失败不回收队列条目＋reply FIFO 盲配已知限制（终闸 B 册核实，建议 SDK 侧约 4 行回收令恰好一次严格成立，留 dispatcher 终裁）；HXNativeApp 既有 5 失败（.ui/模板漂移基线）与 POI 零关联在案
+二、OSMDataCompiler POI 包管线与全国共享件（12 commits | 已完成——beijing-map-data.tar 交付、三任务链 closed）
+- 目标：POI 检索包按 <region>-<lang> 目录接线、地区过滤打包、全国共享件单源编译防重编漂移
+- 当日进展：
+  · 接线与命名：bd82363 POI 包 <region>-<lang> 目录接线＋--poi-lang 参数；938be42/2b06211 用法串与构建-打包目录约定钉死；e1bff94 地区包层次码化 <cc>-<一级根码>.poi＋package.sh --poi-region 过滤＋MANIFEST（ag-958913，SDK 零改动实证：只认 *.poi 后缀＋admin.poi 精确名，meta 驱动一切）；5c47461/d3f1257 评审环 round1/2——显式请求全路径 fail loud、退出码分诊、坏 index 具名报错
+  · 全国共享件（ag-f647c3）：b01c250 build_dbs --no-region-packs 共享模式（admin/top＋shared-index）；03434ef 评审 loop2 默认路径共享件恒带＋MANIFEST rows 清洗；30dab0b 全国骨架 34,736 rels 持久化 admin-id-map +34,326 条（北京域 411 条零漂移对拍）；c2e9f62 国家级 rel 认定与外溢剔除修全国件 UNIQUE 撞车根因（臺灣/争议区 level2-keep 挂 depth-1，33,202 节点零重复 id）
+- 当前结果：dist/beijing-map-data.tar 378M 交付（156-156001.poi 北京市 21,066 行＋admin-156.poi 33,202 节点＋MANIFEST）；共享件沉淀 products/poisql/output/shared/zh/ 供区域包复用、china-latest.osm.pbf 1.65GB 入 data/input；ag-ab0971→ag-958913→ag-f647c3 三任务链全 closed、verify 门全绿
+- 产出依据：OSMDataCompiler git log（tip c2e9f62 17:19）＋会话「OSM发布数据目录结构」交付结论；e2e_sample.sh/pytest 全绿记录于 commit body
+- 遗留与下一步：top-156.poi 0 行 flag 占位 schema 就绪待信号接入
+三、车载键盘面板事件链路修复弧线（carkeyboard-KylinV10 17 commits | 进行中——全推 origin/feat/ukui-qt-frontend 未并 master，方案多次演进含一次 revert）
+- 目标：键盘面板按键路由与触摸事件链路缺陷修复（丢释放误重置/点击误路由）
+- 当日进展（方案演进）：
+  · ag-f4ca37（07:46–08:12）C++ X-poll 路由重构＋评审环 3 轮（d2cf787/57c7335/7d0aec5）
+  · ag-39998e（08:55–09:18）lost-release 门控可见性复位恢复 Qt 投递（b29a1d4/a2330fb/77922cb）
+  · ag-9fd714（09:31）丢释放判定 3 连续 X-up tick（150ms）宽限期消竞态误重置（9892521，selfcheck 305 PASS/0 FAIL）
+  · ag-17588a（10:22）改 QWSI TouchEnd 注入恢复、退役 VIS_RESET（3ad514c）
+  · ag-1122ea（16:59）VK_AUTOHIDE_OFF 日志锚＋touch-cancel 理据（78edcaa）
+  · ag-b6d49e（17:22）core-X 事件路由＋Qt touch 渲染单职责（331f395/fa136a8）→ 18:23 被 revert（fd47cfc）
+  · ag-2d5ecf（18:26–18:39）撤回 B-prime X 路由改接触保护延迟隐藏（f1a5efe/c8a4f12）
+  · ag-16db59（19:49–20:05）cardaemon D-Bus PanelPointerEvent 转发＋命中游走裁剪被剪子树（14ce883/4d7f023）
+  · ag-affcd2（20:32）面板被其他窗口覆盖时丢弃转发点击（15b457c）
+- 当前结果：终态方案＝接触保护延迟隐藏＋D-Bus PanelPointerEvent 转发＋遮挡丢弃；17 提交全推 origin/feat/ukui-qt-frontend（tip 15b457c 20:32）
+- 产出依据：carkeyboard git log --all；会话 ag-9fd714 交付汇总（评审环 2/3 轮收敛、断言清单 5/5 绿、经验 20261204-095454-b1b4）
+- 遗留与下一步：未并 master；终态方案真机长测实证；残留 F-B1（在途 repeat 至多 1 发）低危在案
+四、HXNativeApp issue#507 航迹回放控制面板（4 commits | 进行中——ag-182685 任务分支在役，未并 master）
+- 目标：回放模式文案分流＋地图左下回放控制面板
+- 当日进展：c7835f52 面板本体（快退/暂停/继续/快进＋进度滑块拖动跳转＋速度 km/h＋步长；NavigationController pause/resume/seekSimulation 三件套，跳变拍不计累计里程）；91ac6954 评审轮1五修（seek 跳变拍时间戳/切页重绘清单/到达弹窗分流/spin 编辑全选/探针残值门）；78ddaca6 appstyle 全局 QSlider groove margin 级联泄漏修复（A/B/C 三变体对照实证，拖动复活）＋T1 地图锚改 MapPage；7e2c7a68 知识沉淀（trajectory-manager 决策段＋gui-test-agent 驱动配方）
+- 当前结果：4 提交＋GUI 断言 test_issue507_replay_panel.py T1–T7 覆盖规格断言 1–7；任务工作树在役（会话 21:56 活跃、GUI run3 复跑看门狗 21:30）
+- 产出依据：HXNativeApp ag-182685 工作树 git log；commit body（Issue: #507）
+- 遗留与下一步：终闸收口与合入 master
+五、206 整机镜像部署与 CAN 修复确定性（Work 7 commits | 已完成——全推 origin tip cb4e66c）
+- 目标：CAN/hx-ADAS 开机自启并入 provisioning 幂等化、CAN 补丁校验确定性、.30 重部署判例落档
+- 当日进展：
+  · ecbda3f CAN 开机自启并入（ag-84ea3b）——can-setup.service 去 ip link set down（飞腾 CAN 驱动 close 路径死锁，2026-12-01 .30 证据）＋cmp -s 幂等刷新陈旧手工安装＋P6 断言
+  · 27c853b/cb4e66c hx-ADAS-app 会话自启 XDG autostart kit（ag-35ca76，P4 幂等＋P6 断言；cb4e66c 修 install -D 祖先目录 root 属主——fresh 机首装修复）
+  · 8e1fe07/00d0ad9 v10 CAN 补丁确定性（ag-b6a51e/ag-5c970d）——EXP 三处 srcversion 钉扎＋verify 子命令 5 断言（CANFIX-VERIFY-GREEN 终态标记，dmesg fail-closed）＋SELF 兜底双名兼容（fresh kit 下划线源名误报修复）
+  · b877467/1aa9442 .30 重部署判例落档（ag-539e3e，INSTALL supplement 3＋knowledge log）
+- 当前结果：7 提交全推 origin（origin/master 实指 cb4e66c 会话确认）；.30 车机 206 环境重部署完成
+- 产出依据：Work git log＋会话「30车机部署206环境」推送终态结论
+- 遗留与下一步：CANalyst-II 重插拔后复测；v10 CAN 补丁 reboot verify 长测收口
+六、agents-agora 编排面七特性（19 commits | 已完成——F242–F248 全落地）
+- 目标：orchestration sheet→plan→apply→briefing→review 编排全链 CLI
+- 当日进展：d6c8dc4 sheet 解析器＋离线 lint（F242）；d130b34/5ec3e61/31ed49f sheet 写命令 new/relate/bind/note（CAS wiki_write＋写前预检＋写后 lint，评审 R1/R2 加固单行注入/表头保护/自环拒写）（F243）；3b135fd plan 波次/评审简报/影响面（F244）；1cb8550 apply 从 sheet 建任务（F245）；e412565/15a7b41/bd6e4d9 dispatcher briefing（ready 标/序违例/escalate/波次进度，评审环 R1/R3 修复 escalate 丢失回归＋畸形行容错）（F246）；09d7eb9/4466776 status --why＋orch review＋编排文档落 docs/superpowers/（F247，评审 R1 时长双口径/块内标题不进写路径）；63d67dd watchdog 测试去实时依赖（F248）；agorad 门端 reqs 索引终态 regen 7 笔
+- 当前结果：19 提交（自研 12＋agorad 门端 7）均带 Req: trailer；设计/plan/SKILL 文档落地
+- 产出依据：agents-agora git log；会话「Agent harness环境搭建与改进对比」T1–T6 独立终审
+- 遗留与下一步：无（当日线收口）
+七、TitanNavi #418/#419 UI 修复（12 commits | 已完成——经 PR 合入 tt400/tt419/master）
+- 目标：#418 选色弹窗精简收口（昨报环境回收重派）＋#419 五界面标题 Label 统一
+- 当日进展：8aa695b3 #418 隐藏 HSV 残留控件（Qt6.6.3 offscreen dump 实证 QColorLuminancePicker/QColorShower 私有类整藏，colorSelected/rejected 链路不变）＋d527ab96 知识入库；c06a21e8 #419 五界面 12 个标题 Label 字号/颜色统一（leftmenumetrics.h TitleLabel 调参表＋applyTitleLabelStyle 单点方法＋四页构造兜底，根因：控件级 styleSheet 压过 app 级 QSS）＋cae3e1a7/faa6a944 知识沉淀（调参表契约/构造时序纠正）；9f119e61 merge master 冲突消解（log.md 追加条目并集零丢失，ag-e80502）
+- 当前结果：自研 6 提交经 wangfx PR #420/#422/#423/#425/#426 合入；TiTan b6060f9d 字体侧流入；本地 master 陈旧待 pull
+- 产出依据：TitanNavi git log --all；昨日遗留「#418 待重派」今日重派完成闭环
+- 遗留与下一步：本地 master 同步（pull）
+八、其他（HXNativeApp＋.dotfiles 51 commits | 已完成）
+- 89f2bd48 SerialConnection doRead RX 日志（与 TX 对称，会话「查看原始串口接收数据的日志」驱动）
+- 团队流入：HXNativeApp qinchuan1 issue/500-fix（#503）、wangfx issue/502-fix（#506）
+- .dotfiles 48：夜间 groom/judge 报告 2（agent-experience）＋经验记忆 capture 46（自动沉淀）
+------------------------------------------------
+【会话调研工作（未提交）】
+- CAN 分析仪工具准备——周立功 USBCAN-2E-U 官方驱动 2.3.0.6/用户手册 V1.08/CANtest V2.69 下载齐备（官方域名、大小核对一致；注意 2E-U 无内置 120Ω 终端电阻需外接）（产出位置：~/Downloads/zlg-usbcan-2e-u/）
+- CANalyst-II 接入诊断——16:33:37 设备从 USB 总线掉线（内核 usb 1-9.3 disconnect 记录），端口现空，双通道并发复测待物理重插拔（产出位置：会话 ses_dc0794963ffeP2VDpAjWsRNs8i）
+- HXNativeApp issue#504 路由判定——标题为空、正文与最新评论仅「继续」，目标门三查不可评估，Router 已在 issue 发问待作者澄清（产出位置：会话 ses_dc15f4a43ffeO03vwTFTFe1GN1）
+================================================
+数据来源：九仓 git log（--since/--until 日期窗，--all 引用扫描后按 hash 去重；TitanNavi/carkeyboard 本地 master 陈旧、按远端与分支引用补全防漏）、commit body、opencode 会话库 session_v2/session_part 直查（当日 122 会话）
