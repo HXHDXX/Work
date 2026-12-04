@@ -30,10 +30,12 @@ ls /lib/modules/$KREL/build >/dev/null 2>&1 || {
 # 1) 源码: 套件自带三件(openKylin linux-6.6-next 树版——设备离线不可达 gitee)
 #    ⚠ 必须三件一起构建+一起装入, 只装 v2 会导致库存 plat_v2 CRC 失配→SPI 总线不建→CAN 消失
 mkdir -p $WORK && cd $WORK
+# SELF 兜底双名兼容：kit .c 下划线名/.h 连字符名混发（2026-12-04 .30 fresh-deploy 判例）
 for f in spi-phytium-v2.c spi-phytium-common.c spi-phytium-plat-v2.c spi-phytium.h; do
   if [ ! -f "$f" ] && [ ! -f "${f//-/_}" ]; then
-    [ -f "$SELF/$f" ] || { echo "FAIL: 缺源码 $SELF/$f"; exit 1; }
-    cp "$SELF/$f" .
+    if [ -f "$SELF/$f" ]; then cp "$SELF/$f" .
+    elif [ -f "$SELF/${f//-/_}" ]; then cp "$SELF/${f//-/_}" .
+    else { echo "FAIL: 缺源码 $SELF/$f"; exit 1; } fi
   fi
 done
 # 连字符转下划线(kbuild 要求)
