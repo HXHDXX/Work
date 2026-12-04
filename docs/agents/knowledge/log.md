@@ -112,3 +112,6 @@
 ## [2026-11-18] ingest | infra
 - 知识系统 append-only 文件（log.md/feedback.md）全仓启用 git union merge driver（.gitattributes 两行 merge=union）：并行 agent 各自追加时 PR/rebase 合并零冲突、两侧保留；13 仓部署完成，既有 LFS 规则仓用追加模板（OSMDataCompiler 5 行/TTSPlayer 8 行）；详见 modules/infra.md 新条目
 - Types: Decision, Module Info
+
+## [2026-12-04] ingest | 206 车机环境
+- 30 车机 V10 重装后全栈重部署（provision 三跑至 P6 GREEN）；can-setup 开机自启并入 provision P4 且 ExecStart 去 down 防飞腾 close 死锁（ecbda3f）；build-on-device SELF 双名兼容修复（ag-5c970d）；kpm 会话重生→P2-only 直通判例——三判例落 INSTALL.md 坑位补录三

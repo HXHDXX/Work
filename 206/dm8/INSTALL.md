@@ -622,3 +622,13 @@ dmesg | grep -c "Internal error"                 # 必须 0
 **验证记录归档**：把阶段 A 回环抓包结果与阶段 B 的 dmesg 观察结论补记到 `206/v10-can-fix/README.md`「验证记录」节，供后续部署对照。
 
 **压测定案（2026-12-03 11:52–13:53）**：can0↔can1 对接双向 2 小时压测通过——各向 35505 帧、双向 RX=TX=35508 逐帧对账一致、**0 Internal error**（V10 原生随机崩溃病完全消除）。原始证据：`206/v10-can-fix/soak-2h-20261203.log`。修复正式定案，可推广部署。
+
+## 坑位补录三：2026-12-04 .30 V10 重装后全栈重部署三判例（已固化进 kit）
+
+| 症状 | 根因 | 修法 |
+|---|---|---|
+| kpm 拆除遇「unit masked+inactive 但 `/usr/bin/kylin-process-manager` 在场」，kill 后原地复活 | ukui-session 监护重生且客户端忽略 SIGTERM，会话内无解 | `provision_206.sh --reboot` P2 单阶段直通重启（autostart 已禁即净），无参重跑 P1 即绿（P1 已并入 pkill 清场行，ag-84ea3b） |
+| CAN 自启装机时序存疑（旧判例「压测过后手工装」） | 2026-12-04 用户指令：CAN 开机自启出厂即含（取代 2026-11-24 时序） | P4 幂等装 can-setup.service（cmp -s 内容比对）＋P6 断言 can0/can1 up@250000 生效态；ExecStart 禁调 `ip link set down`（2026-12-01 飞腾 close 死锁判例；commit ecbda3f） |
+| build-on-device.sh 源码兜底 SELF 侧 fresh kit 首跑误报缺源码 | SELF 只认连字符名而 kit `.c` 为下划线名 | 设备侧应急＝预种 WORK（cp 三件＋.h）；仓修＝ag-5c970d SELF 双名兼容；教训：fresh-kit 冒烟要用全新 env |
+
+**部署实录**：2026-12-04 .30 全栈重部署 PROVISION-ALL-GREEN，CAN 修复版三件 updates/（v2 srcversion 24565B18F566F1400F638B7=12-03 定案归档同哈希）重启后 dmesg Internal error=0。
