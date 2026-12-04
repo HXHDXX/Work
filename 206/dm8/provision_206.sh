@@ -269,6 +269,8 @@ HX_TARGET=/home/kylin/.config/autostart/hx-ADAS-app.desktop
 if cmp -s "$HX_UNIT" "$HX_TARGET" 2>/dev/null; then
   info "hx-ADAS-app 会话自启项已在位，跳过"
 else
+  # install -D 的 -o/-g 只落最终文件，祖先目录会落成 root:root——先补 kylin 属主建目录（判例级边界：全新机 kylin 未登录时 ~/.config 缺席）
+  install -d -o kylin -g kylin /home/kylin/.config/autostart || fail "hx-ADAS-app autostart 目录创建失败"
   install -D -m 644 -o kylin -g kylin "$HX_UNIT" "$HX_TARGET" || fail "hx-ADAS-app autostart 安装失败"
   info "hx-ADAS-app 会话自启项已装（kylin XDG autostart；下次登录生效）"
 fi
