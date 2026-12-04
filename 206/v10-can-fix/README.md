@@ -47,6 +47,8 @@ cansend can0 123#DEADBEEF            # 发送正常
 dmesg | grep -c "Internal error"     # 应为 0
 ```
 
+**确定性校验**：重启后跑 `sudo bash build-on-device.sh verify`（srcversion 钉扎 `24565B18F566F1400F638B7` 对表，机器可判定，不靠人工比对）。
+
 **压力验证（关键）**：V10 崩溃是流量触发的随机事件（数小时~数日），修复有效性需生产观察
 24-48h：`dmesg | grep -c "Internal error"` 持续为 0 + CAN 收发连续 + 不再出现 ENOBUFS。
 
