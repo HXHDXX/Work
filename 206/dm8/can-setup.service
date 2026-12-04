@@ -5,8 +5,9 @@ After=systemd-modules-load.service
 [Service]
 Type=oneshot
 RemainAfterExit=yes
-# 先 down 再设：接口已 up 时改 bitrate 会报 Device or resource busy
-ExecStart=/bin/sh -c 'for i in can0 can1; do ip link set $i down 2>/dev/null; ip link set $i type can bitrate 250000; ip link set $i up; done'
+# 禁调 ip link set down：飞腾 CAN 驱动 close 路径在未 ACK 重发帧下永久死锁（2026-12-01 .30 实证，NetworkManager 拖 D 状态须重启解）
+# 开机时接口新注册必为 down 态，直接设波特率即可；仅接口已在 up（服务被手动重跑）时设波特率 busy 失败——保持现状不强改
+ExecStart=/bin/sh -c 'for i in can0 can1; do ip link set $i type can bitrate 250000; ip link set $i up; done'
 
 [Install]
 WantedBy=multi-user.target

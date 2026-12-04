@@ -11,7 +11,7 @@
 # 判例来源: 2026-11-20 .20 全新镜像（2503-bugfix 基线）实装实录；KySec/时钟/g++/apt 隧道＝2026-11-19 .30 重灌判例；
 #   ftg340 泛配误装 1.3.0 判例 → 本脚本严格按名取件、并校验内存中已加载版本。
 # 透传: SYSDBA_PWD 等环境变量原样传给两 kit（缺省同 kit 头注）；PYTHON_VENV 缺省 /home/kylin/venvs/phm。
-# 阶段: P0 预检(KySec/时钟/g++/can-utils) → P1 五层电源防护+音量定型 → P2 内核/GPU 定型栈 → P3 五条验证 → P4 双 kit 部署 → P5 PyCharm+落戳 → P6 重启后全量总验
+# 阶段: P0 预检(KySec/时钟/g++/can-utils) → P1 五层电源防护+音量定型 → P2 内核/GPU 定型栈 → P3 五条验证 → P4 双 kit 部署+CAN 开机自启 → P5 PyCharm+落戳 → P6 重启后全量总验
 # =============================================================================
 set -uo pipefail
 
@@ -137,6 +137,8 @@ systemctl disable --now kylin-process-manager-daemon.service >/dev/null 2>&1
 systemctl mask kylin-process-manager-daemon.service >/dev/null 2>&1
 KPM_AUTO=/etc/xdg/autostart/kylin-process-manager.desktop
 [ -f "$KPM_AUTO" ] && mv "$KPM_AUTO" "$KPM_AUTO.disabled"
+# 清在场进程：unit masked 后会话客户端可仍活（2026-12-04 .30 判例：/usr/bin/kylin-process-manager 在场致 pgrep 断言 FAIL）
+pkill -f '^/usr/bin/kylin-process-manager' >/dev/null 2>&1 || true
 if ! systemctl is-active --quiet kylin-process-manager-daemon.service && ! pgrep '^kylin-process-m' >/dev/null; then
   info "层1 kpm 已拆（systemd disable+mask、进程空、autostart 辅禁）"
 else
@@ -241,7 +243,7 @@ else
 fi
 fi
 if want P4; then
-stage 4 "双 kit 部署（qt5.14.2-env-deploy + dm8_qt）"
+stage 4 "双 kit 部署（qt5.14.2-env-deploy + dm8_qt）+ CAN 开机自启"
 # kit 路径可用 QT_ENV_KIT 覆盖（sudo 会清环境，须 sudo env 显式传）: sudo env QT_ENV_KIT=/home/kylin/kit-206/qt-env bash provision_206.sh
 QT_KIT="${QT_ENV_KIT:-$SCRIPT_DIR/../qt5.14.2-env-deploy}"
 [ -f "$QT_KIT/install_qt_env.sh" ] || fail "未找到 $QT_KIT/install_qt_env.sh——按仓库布局摆放目录（$SCRIPT_DIR/../qt5.14.2-env-deploy），或设 QT_ENV_KIT 指向 kit"
@@ -250,6 +252,16 @@ export PYTHON_VENV="${PYTHON_VENV:-/home/kylin/venvs/phm}"
 bash "$QT_KIT/install_qt_env.sh" || fail "install_qt_env.sh 失败——单跑定位: sudo bash $QT_KIT/install_qt_env.sh"
 bash "$SCRIPT_DIR/install_dm8_qt.sh" || fail "install_dm8_qt.sh 失败——单跑定位: sudo env PYTHON_VENV=$PYTHON_VENV bash $SCRIPT_DIR/install_dm8_qt.sh"
 info "DM8+Qt kit 完成（两 kit 各自完成形态终验已过）"
+# CAN 开机自启（2026-12-04 用户指令并入部署：can0/can1 up 初始化 250000；取代 2026-11-24「压测过后手工装」判例时序，出厂即含，P6 断言生效态）
+CAN_UNIT="$SCRIPT_DIR/can-setup.service"
+[ -f "$CAN_UNIT" ] || fail "未找到 $CAN_UNIT（kit 结构不符）"
+# 以内容判新（is-enabled 只证「已启用」：2026-11-24 手工装旧版仍含死锁 down 路径，不比对则永不刷新；范式同 P1 car-machine-perf）
+if ! cmp -s "$CAN_UNIT" /etc/systemd/system/can-setup.service 2>/dev/null; then
+  cp "$CAN_UNIT" /etc/systemd/system/can-setup.service || fail "can-setup.service 拷入 /etc/systemd/system 失败"
+  systemctl daemon-reload || fail "systemctl daemon-reload 失败"
+fi
+systemctl enable can-setup.service >/dev/null 2>&1 || fail "can-setup.service enable 失败"
+info "can-setup.service 已启用（开机自启 can0/can1 up@250000；最终重启后 P6 断言生效态）"
 fi
 if want P5; then
 stage 5 "PyCharm 2025.3（可选件，未摆渡即跳过）"
@@ -339,6 +351,8 @@ p6_vol_hw()   { local o c; c=$(hw_vol_card) || return 1; o=$(amixer -c "$c" sget
   printf '%s' "$o" | grep '\[100%\]' && printf '%s' "$o" | grep '\[on\]'; }
 p6_audit()    { [ -z "$(dpkg --audit 2>&1)" ]; }
 p6_py()       { readlink /usr/local/bin/python3 2>/dev/null | grep 'python3\.12$'; }
+p6_can_unit() { systemctl is-enabled --quiet can-setup.service; }
+p6_can_up()   { local i; for i in can0 can1; do ip -d link show "$i" 2>/dev/null | grep -q ',UP,' && ip -d link show "$i" | grep -q 'bitrate 250000' || return 1; done; }
 
 chk 'DM8 DmServiceDMSERVER active'   systemctl is-active --quiet DmServiceDMSERVER
 chk 'DM8 DmAPService active'         systemctl is-active --quiet DmAPService
@@ -354,6 +368,9 @@ chk '/opt/pycharm 在位'              test -e /opt/pycharm
 chk '/usr/local/bin/pycharm 软链'    test -L /usr/local/bin/pycharm
 chk '内核/GPU 五条'                  verify_kernel_gpu
 chk 'CAN can-utils candump 在位'     command -v candump
+chk 'CAN can-setup.service 开机自启（2026-12-04 指令）' p6_can_unit
+chk 'CAN can0/can1 up@250000（开机初始化生效）'        p6_can_up
+chk 'CAN 已装单元与 kit 副本一致（防旧版残留）'        cmp -s "$SCRIPT_DIR/can-setup.service" /etc/systemd/system/can-setup.service
 chk '电源 kpm 单元 inactive'         p6_kpm_unit
 chk '电源 kpm 进程空'                p6_kpm_proc
 chk '电源 CPU 逐核 performance'      p6_gov
