@@ -11,7 +11,7 @@
 # 判例来源: 2026-11-20 .20 全新镜像（2503-bugfix 基线）实装实录；KySec/时钟/g++/apt 隧道＝2026-11-19 .30 重灌判例；
 #   ftg340 泛配误装 1.3.0 判例 → 本脚本严格按名取件、并校验内存中已加载版本。
 # 透传: SYSDBA_PWD 等环境变量原样传给两 kit（缺省同 kit 头注）；PYTHON_VENV 缺省 /home/kylin/venvs/phm。
-# 阶段: P0 预检(KySec/时钟/g++/can-utils) → P1 五层电源防护+音量定型 → P2 内核/GPU 定型栈 → P3 五条验证 → P4 双 kit 部署+CAN 开机自启 → P5 PyCharm+落戳 → P6 重启后全量总验
+# 阶段: P0 预检(KySec/时钟/g++/can-utils) → P1 五层电源防护+音量定型 → P2 内核/GPU 定型栈 → P3 五条验证 → P4 双 kit 部署+CAN/hx-ADAS 自启 → P5 PyCharm+落戳 → P6 重启后全量总验
 # =============================================================================
 set -uo pipefail
 
@@ -243,7 +243,7 @@ else
 fi
 fi
 if want P4; then
-stage 4 "双 kit 部署（qt5.14.2-env-deploy + dm8_qt）+ CAN 开机自启"
+stage 4 "双 kit 部署（qt5.14.2-env-deploy + dm8_qt）+ CAN 开机自启 + hx-ADAS 会话自启"
 # kit 路径可用 QT_ENV_KIT 覆盖（sudo 会清环境，须 sudo env 显式传）: sudo env QT_ENV_KIT=/home/kylin/kit-206/qt-env bash provision_206.sh
 QT_KIT="${QT_ENV_KIT:-$SCRIPT_DIR/../qt5.14.2-env-deploy}"
 [ -f "$QT_KIT/install_qt_env.sh" ] || fail "未找到 $QT_KIT/install_qt_env.sh——按仓库布局摆放目录（$SCRIPT_DIR/../qt5.14.2-env-deploy），或设 QT_ENV_KIT 指向 kit"
@@ -262,6 +262,16 @@ if ! cmp -s "$CAN_UNIT" /etc/systemd/system/can-setup.service 2>/dev/null; then
 fi
 systemctl enable can-setup.service >/dev/null 2>&1 || fail "can-setup.service enable 失败"
 info "can-setup.service 已启用（开机自启 can0/can1 up@250000；最终重启后 P6 断言生效态）"
+# hx-ADAS-app 会话自启（2026-12-04 用户指令并入部署：Qt GUI 走 XDG autostart 形态——启动器白名单依赖会话环境，systemd 系统级不适用；下次登录生效）
+HX_UNIT="$SCRIPT_DIR/hx-adas-app.desktop"
+[ -f "$HX_UNIT" ] || fail "未找到 $HX_UNIT（kit 结构不符）"
+HX_TARGET=/home/kylin/.config/autostart/hx-ADAS-app.desktop
+if cmp -s "$HX_UNIT" "$HX_TARGET" 2>/dev/null; then
+  info "hx-ADAS-app 会话自启项已在位，跳过"
+else
+  install -D -m 644 -o kylin -g kylin "$HX_UNIT" "$HX_TARGET" || fail "hx-ADAS-app autostart 安装失败"
+  info "hx-ADAS-app 会话自启项已装（kylin XDG autostart；下次登录生效）"
+fi
 fi
 if want P5; then
 stage 5 "PyCharm 2025.3（可选件，未摆渡即跳过）"
@@ -371,6 +381,7 @@ chk 'CAN can-utils candump 在位'     command -v candump
 chk 'CAN can-setup.service 开机自启（2026-12-04 指令）' p6_can_unit
 chk 'CAN can0/can1 up@250000（开机初始化生效）'        p6_can_up
 chk 'CAN 已装单元与 kit 副本一致（防旧版残留）'        cmp -s "$SCRIPT_DIR/can-setup.service" /etc/systemd/system/can-setup.service
+chk 'hx-ADAS-app 会话自启项在位'                      test -f /home/kylin/.config/autostart/hx-ADAS-app.desktop
 chk '电源 kpm 单元 inactive'         p6_kpm_unit
 chk '电源 kpm 进程空'                p6_kpm_proc
 chk '电源 CPU 逐核 performance'      p6_gov

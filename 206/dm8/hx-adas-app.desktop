@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=北斗ADAS热键
+Exec=/usr/bin/env -u BASH_ENV -u ENV -u SHELLOPTS -u BASHOPTS -u PS4 -u PROMPT_COMMAND -u IFS /opt/hx-native-app/hx-ADAS-app-launch.sh
+Path=/opt/hx-native-app
+Terminal=false
+StartupNotify=false
