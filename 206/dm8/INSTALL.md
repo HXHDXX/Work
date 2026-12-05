@@ -513,9 +513,11 @@ sudo bash provision_206.sh --reboot    # P2 装完内核直接重启（缺省停
 | `can-setup.service` | 开机把 can0/can1 设 `bitrate 250000` 并 up（mcp251x 双口） | oneshot＋RemainAfterExit；**先 down 再设**——接口已 up 时改 bitrate 报 `Device or resource busy`（.20 判例），故 restart 幂等 |
 | `phm.service` | `/home/kylin/venvs/phm/bin/python main.py`（cwd＝`/home/kylin/bushu/backend`，User=kylin） | `Requires=can-setup.service` 保证 CAN 先就绪；Restart=on-failure/5s |
 
-**安装**：`sudo cp can-setup.service phm.service /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now can-setup.service phm.service`
+**安装**：`sudo mkdir -p /etc/modules-load.d && sudo cp modules-load.d/can.conf /etc/modules-load.d/ && sudo cp can-setup.service phm.service /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now can-setup.service phm.service`
 
 **验证**：`systemctl is-active can-setup phm`（双 active）｜`ip -d link show can0`/`can1`（state UP＋bitrate 250000）｜`journalctl -u phm -n 20`（DM 库连接＋CAN 每秒写总线）。.30 实机验讫（2026-11-24 19:43）。
+
+> **开机空窗修复（2026-12-05 .30 实测）**：内核 `CONFIG_CAN=m`，`can.ko` 要等第一个 CAN 套接字打开才加载，接口就绪到那之间的帧全部丢弃（`ip -s link` 的 dropped 计数；实测开机后 3 分钟空窗丢 6451/6159 帧）。`modules-load.d/can.conf` 让 `can_raw`（依赖 `can`）随 `systemd-modules-load.service` 开机加载，`can-setup.service` 已 `After=systemd-modules-load.service`。验证：`journalctl -k -b 0 | grep 'controller area network core'` 的时间不晚于 `can0: MCP2515 successfully initialized`；外部有流量时 `ip -s link show can0` 的 dropped 不再随开机累加。
 
 > **⚠️ CAN 拉起触发 spi_phytium_v2 内核 Oops（2026-11-26 判例，缺陷报告已提交飞腾工单渠道）**：.30 实机 CAN 拉起＋总线流量会在 16~30 秒内触发 `spi_phytium_v2` 内核 Oops（错误码 96000005，故障点 `spi_phyt_transfer_one+0x1b8`，调用栈 mcp251x `spi_write`→`spi_sync`→`spi_phytium_v2`）；后果＝CAN 发送永久 ENOBUFS＋触碰 CAN/SPI 关闭路径的进程 D 状态 SIGKILL 杀不死＋关机拖死。修复确认前 can-setup.service/phm.service 维持「手动安装、不默认启用」；新机启用 CAN 前先试探：`ip link set can0 up type can bitrate 250000`，观察 dmesg 30 秒无 Oops 再启用。
 
