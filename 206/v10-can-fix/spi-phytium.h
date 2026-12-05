@@ -1,3 +1,4 @@
+
 /* SPDX-License-Identifier: GPL-2.0 */
 /*
  * Phytium SPI controller driver.
@@ -193,6 +194,7 @@ struct phytium_spi {
 	int			cmd_err;
 	u32			cur_tx_tail;
 	struct completion	cmd_completion;
+	int cs_error;
 
 	u8			flags;
 	u8			spi_write_flag;
@@ -324,9 +326,9 @@ static inline void phytium_write_regfile(struct phytium_spi *fts, u32 reg_off, u
 }
 
 extern void spi_phytium_default(struct phytium_spi *fts);
-extern void spi_phytium_set_cmd8(struct phytium_spi *fts, u16 sub_cmd, u8 data);
-extern void spi_phytium_set_cmd16(struct phytium_spi *fts, u16 sub_cmd, u16 data);
-extern void spi_phytium_set_cmd32(struct phytium_spi *fts, u16 sub_cmd, u32 data);
+extern int spi_phytium_set_cmd8(struct phytium_spi *fts, u16 sub_cmd, u8 data);
+extern int spi_phytium_set_cmd16(struct phytium_spi *fts, u16 sub_cmd, u16 data);
+extern int spi_phytium_set_cmd32(struct phytium_spi *fts, u16 sub_cmd, u32 data);
 extern void spi_phytium_data_cmd_write(struct phytium_spi *fts, u16 sub_cmd);
 extern void spi_phytium_data_cmd_read(struct phytium_spi *fts, u16 sub_cmd);
 extern void spi_phytium_write_pre(struct phytium_spi *fts, u8 cs, u8 dfs, u8 mode, u8 tmode,

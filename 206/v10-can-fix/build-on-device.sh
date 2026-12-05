@@ -19,7 +19,7 @@ KREL=$(uname -r)
 log() { echo "[$(date +%T)] $*"; }
 
 # 定案补丁版 srcversion 钉扎（2026-12-03 压测定案归档 ko-5.4.18-172/；2026-12-04 .30 复建同哈希。源码漂移→哈希必变→FAIL，重定案后才可更新）
-EXP_V2=24565B18F566F1400F638B7; EXP_COMMON=A348B5D4FE04335A50F850A; EXP_PLAT=366363FB4AAC412730C2552
+EXP_V2=8B1C2450D1F00DA7E99DD7B; EXP_COMMON=959C131A282F5C1154358EF; EXP_PLAT=ED6923029FE240B732BBC4E
 
 # verify 子命令: 重启后确定性校验（不构建; 五项断言逐项 [OK]/[FAIL], 任一 FAIL 即非绿）
 if [ "${1:-}" = "verify" ]; then
@@ -37,6 +37,7 @@ if [ "${1:-}" = "verify" ]; then
   for c in can0 can1; do
     ip -d link show $c 2>/dev/null | grep -q ',UP,' && ip -d link show $c 2>/dev/null | grep -q 'bitrate 250000' && echo "[OK] $c UP@250000" || { echo "[FAIL] $c 非 UP@250000"; R=1; }
   done
+    ip -d link show $c 2>/dev/null | grep -q 'restart-ms 100' && echo "[OK] $c restart-ms 100" || { echo "[FAIL] $c restart-ms≠100"; R=1; }
   [ "$R" = 0 ] && { echo "CANFIX-VERIFY-GREEN"; exit 0; } || exit 1
 fi
 

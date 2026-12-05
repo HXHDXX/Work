@@ -23,6 +23,27 @@ mcp2515 的寄存器读传输、破坏时序，可能解释 V10 上除崩溃外�
 **修复原理**：本总线（30车机）无 SPI-NOR flash 设备，flash 加速路径可安全整体禁用——
 transfer_one 走普通传输路径，行为与任何标准 SPI 控制器一致。
 
+## 一点五、二次修复：SPI 邮箱竞态（2026-12-05 定案）
+
+一次修复（modalias 守卫）解决"猝死"（Oops 崩溃）后，高负载压测暴露第二个病：
+邮箱命令**先敲门铃 poke、后 reinit_completion**，远端快速完成被抹除 → 300 秒停顿 →
+总线锁饿死另一通道 → CAN 渐进劣化/冻结；配置态停顿可致对端 bus-off。
+
+修复（本目录源码已含，构建脚本无需改动）：
+- `reinit_completion` 移至 5 个门铃点之前（先清后敲，竞态消除）
+- `check_result` 等待超时 300000ms → 200ms（快速失败）
+- `set_cmd8/16/32` 返回 int（错误不再被吞）；`set_cs` 失败置 `cs_error`，
+  `transfer_one` 入口检测并 -EIO 中止整条消息（防 CS 失败后向错误芯片收发）
+
+配套：`can-setup.service` 增加 `restart-ms 100`（bus-off 后 100ms 自愈，消"只能断电重启"）。
+
+验收（2026-12-05 .30）：
+- 单向 1ms×8B×300s = 300000/300000 全过（一次修复版在 ~173k 冻结）
+- 双向 5ms×2B×60s = 12000/12000×2 通道零 bus-off
+- `SPI controller timed out` 本 boot 0 次；wire 312000 发 = 312000 收逐帧相等
+
+钉扎 srcversion 已更新（见 build-on-device.sh EXP_*）；verify 新增 restart-ms 100 断言。
+
 ## 二、构建（车机上，V10 SP1 2503-update1 装完后）
 
 ```bash

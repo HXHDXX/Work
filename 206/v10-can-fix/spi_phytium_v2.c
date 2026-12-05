@@ -1,3 +1,4 @@
+
 // SPDX-License-Identifier: GPL-2.0
 /*
  * Phytium SPI core controller driver.
@@ -101,25 +102,32 @@ static void spi_phyt_set_cs(struct spi_device *spi, bool enable)
 	struct chip_data *chip = spi_get_ctldata(spi);
 	u32 origin;
 	u16 cs;
+	int ret;
 
 	if (chip && chip->cs_control)
 		chip->cs_control(!enable);
 
 	if (!enable) {
 		cs = BIT(spi->chip_select);
-		spi_phytium_set_cmd16(fts, PHYTSPI_MSG_CMD_SET_CS, cs);
+		ret = spi_phytium_set_cmd16(fts, PHYTSPI_MSG_CMD_SET_CS, cs);
+		if (ret)
+			fts->cs_error = 1;
 		if (fts->global_cs) {
 			origin = (GENMASK(fts->num_cs-1, 0) << fts->num_cs)
 				| (1 << spi->chip_select);
 			cs = (0x1 << 8) | origin;
-			spi_phytium_set_cmd16(fts, PHYTSPI_MSG_CMD_SET_CS, cs);
+			ret = spi_phytium_set_cmd16(fts, PHYTSPI_MSG_CMD_SET_CS, cs);
+		if (ret)
+			fts->cs_error = 1;
 		}
 	} else {
 		if (fts->global_cs) {
 			origin = (GENMASK(fts->num_cs-1, 0) << fts->num_cs)
 				& ~(1 << spi->chip_select);
 			cs = (0x1 << 8) | origin;
-			spi_phytium_set_cmd16(fts, PHYTSPI_MSG_CMD_SET_CS, cs);
+			ret = spi_phytium_set_cmd16(fts, PHYTSPI_MSG_CMD_SET_CS, cs);
+		if (ret)
+			fts->cs_error = 1;
 		}
 	}
 }
@@ -144,6 +152,11 @@ static int spi_phyt_transfer_one(struct spi_master *master,
 	struct spi_mem *mem = spi_get_drvdata(spi);
 	struct spi_nor *nor;
 	int ret;
+
+	if (fts->cs_error) {
+		fts->cs_error = 0;
+		return -EIO;
+	}
 
 	if (mem)
 		nor = spi_mem_get_drvdata(mem);

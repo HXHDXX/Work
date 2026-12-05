@@ -1,0 +1,12 @@
+构建信息（2026-12-05 .30 实机验收通过的产物）
+- 目标内核: 5.4.18-172-generic (Kylin V10 SP1, ARM64/aarch64)
+- 源码: 206/v10-can-fix/（openKylin linux-6.6-next 树 + modalias 守卫 + 邮箱竞态修复）
+- 补丁: ① flash 条件前置 `!strstr(spi->modalias,"MCP2515") &&`（CAN 设备短路, 防类型混淆解引用）
+        ② SPI_CONTROLLER_GPIO_SS → SPI_MASTER_GPIO_SS（5.4 headers 兼容别名）
+        ③ 邮箱竞态修复(2026-12-05): reinit_completion 移至门铃 poke 之前(5处), 治"快完成被抹除"
+        ④ check_result 等待超时 300000ms → 200ms(快速失败)
+        ⑤ set_cmd8/16/32 返回 int; set_cs 失败置 cs_error, transfer_one 入口 -EIO 中止(防发错芯片)
+- srcversion 钉扎: v2=8B1C2450D1F00DA7E99DD7B common=959C131A282F5C1154358EF plat=ED6923029FE240B732BBC4E
+- 验收: 单向 1ms×8B×300s=300000/300000(原~173k冻结), 双向5ms×2B=12000/12000×2零bus-off, SPI timed out 0次, wire 312000发=312000收
+- 安装: cp *.ko /lib/modules/$(uname -r)/updates/ && depmod -a && reboot
+- 回滚: 用 backup/ 内 2026-12-03 版 ko 覆盖回 updates/ 后重启
