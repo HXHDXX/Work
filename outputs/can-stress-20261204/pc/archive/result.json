@@ -1,0 +1,275 @@
+{
+ "precheck": {
+  "can0": 20,
+  "can1": 20
+ },
+ "local_tx": {
+  "can0": {
+   "sent": 18000,
+   "late": 1
+  },
+  "can1": {
+   "sent": 18000,
+   "late": 2
+  }
+ },
+ "local_rx": {
+  "can0": 77,
+  "can1": 77
+ },
+ "remote_rx": {
+  "can0": 8523,
+  "can1": 8523
+ },
+ "status_samples": [
+  {
+   "t": "15:26:15",
+   "can0": {
+    "status": 0,
+    "tec": 0,
+    "rec": 0
+   },
+   "can1": {
+    "status": 0,
+    "tec": 0,
+    "rec": 0
+   }
+  },
+  {
+   "t": "15:26:45",
+   "can0": {
+    "status": 0,
+    "tec": 0,
+    "rec": 0
+   },
+   "can1": {
+    "status": 0,
+    "tec": 0,
+    "rec": 0
+   }
+  },
+  {
+   "t": "15:27:15",
+   "can0": {
+    "status": 0,
+    "tec": 0,
+    "rec": 0
+   },
+   "can1": {
+    "status": 0,
+    "tec": 0,
+    "rec": 0
+   }
+  },
+  {
+   "t": "15:27:46",
+   "can0": {
+    "status": 0,
+    "tec": 0,
+    "rec": 0
+   },
+   "can1": {
+    "status": 0,
+    "tec": 0,
+    "rec": 0
+   }
+  },
+  {
+   "t": "15:28:16",
+   "can0": {
+    "status": 0,
+    "tec": 0,
+    "rec": 0
+   },
+   "can1": {
+    "status": 0,
+    "tec": 0,
+    "rec": 0
+   }
+  },
+  {
+   "t": "15:28:46",
+   "can0": {
+    "status": 0,
+    "tec": 0,
+    "rec": 0
+   },
+   "can1": {
+    "status": 0,
+    "tec": 0,
+    "rec": 0
+   }
+  },
+  {
+   "t": "15:29:16",
+   "can0": {
+    "status": 0,
+    "tec": 0,
+    "rec": 0
+   },
+   "can1": {
+    "status": 0,
+    "tec": 0,
+    "rec": 0
+   }
+  },
+  {
+   "t": "15:29:47",
+   "can0": {
+    "status": 0,
+    "tec": 0,
+    "rec": 0
+   },
+   "can1": {
+    "status": 0,
+    "tec": 0,
+    "rec": 0
+   }
+  },
+  {
+   "t": "15:30:17",
+   "can0": {
+    "status": 0,
+    "tec": 0,
+    "rec": 0
+   },
+   "can1": {
+    "status": 0,
+    "tec": 0,
+    "rec": 0
+   }
+  },
+  {
+   "t": "15:30:47",
+   "can0": {
+    "status": 0,
+    "tec": 0,
+    "rec": 0
+   },
+   "can1": {
+    "status": 0,
+    "tec": 0,
+    "rec": 0
+   }
+  },
+  {
+   "t": "15:31:17",
+   "can0": {
+    "status": 0,
+    "tec": 0,
+    "rec": 0
+   },
+   "can1": {
+    "status": 0,
+    "tec": 0,
+    "rec": 0
+   }
+  },
+  {
+   "t": "15:31:48",
+   "can0": {
+    "status": 0,
+    "tec": 0,
+    "rec": 0
+   },
+   "can1": {
+    "status": 0,
+    "tec": 0,
+    "rec": 0
+   }
+  },
+  {
+   "t": "15:32:18",
+   "can0": {
+    "status": 0,
+    "tec": 0,
+    "rec": 0
+   },
+   "can1": {
+    "status": 0,
+    "tec": 0,
+    "rec": 0
+   }
+  },
+  {
+   "t": "15:32:48",
+   "can0": {
+    "status": 0,
+    "tec": 0,
+    "rec": 0
+   },
+   "can1": {
+    "status": 0,
+    "tec": 0,
+    "rec": 0
+   }
+  },
+  {
+   "t": "15:33:18",
+   "can0": {
+    "status": 0,
+    "tec": 0,
+    "rec": 0
+   },
+   "can1": {
+    "status": 0,
+    "tec": 0,
+    "rec": 0
+   }
+  },
+  {
+   "t": "15:33:49",
+   "can0": {
+    "status": 0,
+    "tec": 0,
+    "rec": 0
+   },
+   "can1": {
+    "status": 0,
+    "tec": 0,
+    "rec": 0
+   }
+  },
+  {
+   "t": "15:34:19",
+   "can0": {
+    "status": 0,
+    "tec": 0,
+    "rec": 0
+   },
+   "can1": {
+    "status": 0,
+    "tec": 0,
+    "rec": 0
+   }
+  },
+  {
+   "t": "15:34:49",
+   "can0": {
+    "status": 0,
+    "tec": 0,
+    "rec": 0
+   },
+   "can1": {
+    "status": 0,
+    "tec": 0,
+    "rec": 0
+   }
+  },
+  {
+   "t": "15:35:19",
+   "can0": {
+    "status": 0,
+    "tec": 0,
+    "rec": 0
+   },
+   "can1": {
+    "status": 0,
+    "tec": 0,
+    "rec": 0
+   }
+  }
+ ],
+ "errors": [],
+ "remote_after": "Warning: Permanently added '192.168.1.30' (ED25519) to the list of known hosts.\r\r\nKylin V10 SP1\r\n5: can0: <NOARP,UP,LOWER_UP,ECHO> mtu 16 qdisc pfifo_fast state UP mode DEFAULT group default qlen 10\r\n    can state ERROR-ACTIVE restart-ms 0 \r\n6: can1: <NOARP,UP,LOWER_UP,ECHO> mtu 16 qdisc pfifo_fast state UP mode DEFAULT group default qlen 10\r\n    can state ERROR-ACTIVE restart-ms 0 \r\n    RX: bytes  packets  errors  dropped overrun mcast   \r\n    68504      8563     1       0       1       0       \r\n    TX: bytes  packets  errors  dropped carrier collsns \r\n    917        162      1       1       0       0       \r\n    RX: bytes  packets  errors  dropped overrun mcast   \r\n    68504      8563     1       0       1       0       \r\n    TX: bytes  packets  errors  dropped carrier collsns \r\n    893        162      0       0       0       0       \r\nup 34 minutes"
+}

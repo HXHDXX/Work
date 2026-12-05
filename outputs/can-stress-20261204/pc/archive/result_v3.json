@@ -1,0 +1,100 @@
+{
+ "probe": {
+  "pending_mid": 0,
+  "pending_end": 0,
+  "received_via_bulk": 0,
+  "capacity_hint": 0,
+  "probe_log": "---"
+ },
+ "main": {
+  "local_tx": {
+   "can0": {
+    "sent": 0,
+    "late": 0
+   },
+   "can1": {
+    "sent": 0,
+    "late": 0
+   }
+  },
+  "remote_rx_candump": {
+   "can0": 13,
+   "can1": 8
+  },
+  "car_tx_delta": {
+   "can0": 0,
+   "can1": 0
+  },
+  "adapter_rx_pending_final": {
+   "can0": 2000,
+   "can1": 2000
+  },
+  "pend_max_seen": {
+   "can0": 2000,
+   "can1": 2000
+  },
+  "cangen_logs": "---",
+  "remote_state": "5: can0: <NOARP,UP,LOWER_UP,ECHO> mtu 16 qdisc pfifo_fast state UP mode DEFAULT group default qlen 10\n    can state ERROR-ACTIVE restart-ms 0 \n6: can1: <NOARP,UP,LOWER_UP,ECHO> mtu 16 qdisc pfifo_fast state UP mode DEFAULT group default qlen 10\n    can state ERROR-ACTIVE restart-ms 0 \nup 59 minutes"
+ },
+ "validate": {
+  "adapter_rx_pending": {
+   "can0": 267,
+   "can1": 267
+  },
+  "car_tx_delta": {
+   "can0": 0,
+   "can1": 0
+  },
+  "cangen_logs": "write: No buffer space available\nwrite: No buffer space available\n---"
+ },
+ "status_samples": [
+  {
+   "t": "15:52:13",
+   "can0": "tec=0 rec=0",
+   "can1": "tec=0 rec=0"
+  },
+  {
+   "t": "15:54:13",
+   "can0": "tec=0 rec=0",
+   "can1": "tec=0 rec=0"
+  },
+  {
+   "t": "15:56:13",
+   "can0": "tec=0 rec=0",
+   "can1": "tec=0 rec=0"
+  },
+  {
+   "t": "15:58:13",
+   "can0": "tec=0 rec=0",
+   "can1": "tec=0 rec=0"
+  },
+  {
+   "t": "16:00:13",
+   "can0": "tec=0 rec=0",
+   "can1": "tec=0 rec=0"
+  }
+ ],
+ "errors": [
+  "tx ch0 #0: IndexError invalid index",
+  "tx ch1 #0: IndexError invalid index",
+  "tx ch0 #1: IndexError invalid index",
+  "tx ch1 #1: IndexError invalid index",
+  "tx ch0 #2: IndexError invalid index",
+  "tx ch1 #2: IndexError invalid index",
+  "tx ch0 #3: IndexError invalid index",
+  "tx ch1 #3: IndexError invalid index",
+  "tx ch0 #4: IndexError invalid index",
+  "tx ch1 #4: IndexError invalid index",
+  "tx ch0 #5: IndexError invalid index",
+  "tx ch1 #5: IndexError invalid index",
+  "tx ch0 #6: IndexError invalid index",
+  "tx ch1 #6: IndexError invalid index",
+  "tx ch0 #7: IndexError invalid index",
+  "tx ch1 #7: IndexError invalid index",
+  "tx ch0 #8: IndexError invalid index",
+  "tx ch1 #8: IndexError invalid index",
+  "tx ch0 #9: IndexError invalid index",
+  "tx ch1 #9: IndexError invalid index"
+ ],
+ "dmesg_can": "[五 12月  4 15:27:57 2026] Workqueue: mcp251x_wq mcp251x_tx_work_handler [mcp251x]\n[五 12月  4 15:27:57 2026]  mcp251x_tx_work_handler+0x40/0x1f0 [mcp251x]\n[五 12月  4 15:27:57 2026] Workqueue: mcp251x_wq mcp251x_tx_work_handler [mcp251x]\n[五 12月  4 15:27:57 2026]  mcp251x_tx_work_handler+0x40/0x1f0 [mcp251x]\n[五 12月  4 15:27:57 2026]  mcp251x_can_ist+0x94/0x408 [mcp251x]\n[五 12月  4 15:27:57 2026]  mcp251x_can_ist+0x94/0x408 [mcp251x]\n[五 12月  4 15:29:58 2026] Workqueue: mcp251x_wq mcp251x_tx_work_handler [mcp251x]\n[五 12月  4 15:29:58 2026]  mcp251x_tx_work_handler+0x40/0x1f0 [mcp251x]\n[五 12月  4 15:29:58 2026] Workqueue: mcp251x_wq mcp251x_tx_work_handler [mcp251x]\n[五 12月  4 15:29:58 2026]  mcp251x_tx_work_handler+0x40/0x1f0 [mcp251x]\n[五 12月  4 15:29:58 2026]  mcp251x_can_ist+0x94/0x408 [mcp251x]\n[五 12月  4 15:29:58 2026]  mcp251x_can_ist+0x94/0x408 [mcp251x]\n---"
+}

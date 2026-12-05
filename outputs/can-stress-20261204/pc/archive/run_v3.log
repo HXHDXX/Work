@@ -1,0 +1,23 @@
+[15:50:15] probe: cangen 2000 @100fps can0
+[15:50:28] probe: pending=0 @t+12s, cangen 疑似未发出
+[15:50:40] probe done: mid=0 end=0 bulk=0 log=---
+[15:50:42] device reopened, rx_mode=pending
+[15:50:43] cangen GO, local TX start
+[15:52:13] progress: pend0=2000 pend1=2000 {'t': '15:52:13', 'can0': 'tec=0 rec=0', 'can1': 'tec=0 rec=0'}
+[15:54:13] progress: pend0=2000 pend1=2000 {'t': '15:54:13', 'can0': 'tec=0 rec=0', 'can1': 'tec=0 rec=0'}
+[15:56:13] progress: pend0=2000 pend1=2000 {'t': '15:56:13', 'can0': 'tec=0 rec=0', 'can1': 'tec=0 rec=0'}
+[15:58:13] progress: pend0=2000 pend1=2000 {'t': '15:58:13', 'can0': 'tec=0 rec=0', 'can1': 'tec=0 rec=0'}
+[16:00:13] progress: pend0=2000 pend1=2000 {'t': '16:00:13', 'can0': 'tec=0 rec=0', 'can1': 'tec=0 rec=0'}
+[16:00:43] local TX done 600.0s: {0: {'sent': 0, 'late': 0}, 1: {'sent': 0, 'late': 0}}
+[16:00:50] MAIN RESULT: candump={'can0': 13, 'can1': 8} car_tx_delta={'can0': 0, 'can1': 0} pend_final={'can0': 2000, 'can1': 2000} pend_max={'can0': 2000, 'can1': 2000}
+[16:00:50] cangen_logs: ---
+[16:00:50] remote_state: 5: can0: <NOARP,UP,LOWER_UP,ECHO> mtu 16 qdisc pfifo_fast state UP mode DEFAULT group default qlen 10
+    can state ERROR-ACTIVE restart-ms 0 
+6: can1: <NOARP,UP,LOWER_UP,ECHO> mtu 16 qdisc pfifo_fast state UP mode DEFAULT group default qlen 10
+    can state ERROR-ACTIVE restart-ms 0 
+up 59 minutes
+[16:00:52] validate: fresh device, cangen 1800/ch @30fps
+[16:02:03] VALIDATE RESULT: pend={0: 267, 1: 267} tx_delta={'can0': 0, 'can1': 0} log=write: No buffer space available
+write: No buffer space available
+---
+[16:02:05] device released

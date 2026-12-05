@@ -1,0 +1,22 @@
+{
+ "T0_adapter_tx": {
+  "sent": {
+   "0": 1800,
+   "1": 1800
+  },
+  "car_recv": {
+   "can0": 1800,
+   "can1": 1800
+  },
+  "ip_s": "Warning: Permanently added '192.168.1.30' (ED25519) to the list of known hosts.\r\r\nKylin V10 SP1\r\n    TX: bytes  packets  errors  dropped carrier collsns \r\n    917        162      1       1       0       0       \r\n    TX: bytes  packets  errors  dropped carrier collsns \r\n    893        162      0       0       0       0"
+ },
+ "T2_car_tx": {
+  "cangen_state": "Warning: Permanently added '192.168.1.30' (ED25519) to the list of known hosts.\r\r\nKylin V10 SP1\r\nEXITED\r\n==> /tmp/disc_tx_can0.log <==\r\n\r\n==> /tmp/disc_tx_can1.log <==\r\n---",
+  "tx_before": "Warning: Permanently added '192.168.1.30' (ED25519) to the list of known hosts.\r\r\nKylin V10 SP1\r\n    TX: bytes  packets  errors  dropped carrier collsns \r\n    TX: bytes  packets  errors  dropped carrier collsns",
+  "tx_after": "Warning: Permanently added '192.168.1.30' (ED25519) to the list of known hosts.\r\r\nKylin V10 SP1\r\n    TX: bytes  packets  errors  dropped carrier collsns \r\n    TX: bytes  packets  errors  dropped carrier collsns",
+  "adapter_rx_pending_final": {
+   "can0": 1800,
+   "can1": 1800
+  }
+ }
+}

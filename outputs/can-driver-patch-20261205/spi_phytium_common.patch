@@ -1,0 +1,81 @@
+--- spi_phytium_common.c.orig	2026-12-05 17:07:52.097907131 +0800
++++ spi_phytium_common.c	2026-12-05 17:11:04.676480723 +0800
+@@ -111,10 +111,9 @@
+ 
+ int spi_phytium_check_result(struct phytium_spi *fts)
+ {
+-	unsigned long long ms = 300000;
++	unsigned long long ms = 200;
+ 	struct msg *msg = (struct msg *)fts->tx_shmem_addr;
+ 
+-	reinit_completion(&fts->cmd_completion);
+ 	ms = wait_for_completion_timeout(&fts->cmd_completion, msecs_to_jiffies(ms));
+ 
+ 	if (ms == 0) {
+@@ -130,6 +129,7 @@
+ 	int ret;
+ 
+ 	spi_phytium_show_msg(fts->msg);
++	reinit_completion(&fts->cmd_completion);
+ 	phytium_write_regfile(fts, SPI_REGFILE_AP2RV_INTR_STATE, 0x10);
+ 	ret = spi_phytium_check_result(fts);
+ 
+@@ -143,6 +143,7 @@
+ 	fts->msg->cmd_id = PHYTSPI_MSG_CMD_DEFAULT;
+ 
+ 	spi_phytium_show_msg(fts->msg);
++	reinit_completion(&fts->cmd_completion);
+ 	phytium_write_regfile(fts, SPI_REGFILE_AP2RV_INTR_STATE, 0x10);
+ 	spi_phytium_check_result(fts);
+ }
+@@ -154,19 +155,20 @@
+ 	fts->msg->cmd_subid = sub_cmd;
+ }
+ 
+-void spi_phytium_set_cmd8(struct phytium_spi *fts, u16 sub_cmd,
++int spi_phytium_set_cmd8(struct phytium_spi *fts, u16 sub_cmd,
+ 		u8 data)
+ {
+ 	memset(fts->msg, 0, sizeof(struct msg));
+ 	spi_phytium_set_subid(fts, sub_cmd);
+ 	fts->msg->data[0] = data;
+ 	spi_phytium_show_msg(fts->msg);
++	reinit_completion(&fts->cmd_completion);
+ 	phytium_write_regfile(fts, SPI_REGFILE_AP2RV_INTR_STATE, 0x10);
+-	spi_phytium_check_result(fts);
++	return spi_phytium_check_result(fts);
+ }
+ EXPORT_SYMBOL_GPL(spi_phytium_set_cmd8);
+ 
+-void spi_phytium_set_cmd16(struct phytium_spi *fts, u16 sub_cmd,
++int spi_phytium_set_cmd16(struct phytium_spi *fts, u16 sub_cmd,
+ 		u16 data)
+ {
+ 	u16 *cp_data = (u16 *)&fts->msg->data[0];
+@@ -175,12 +177,13 @@
+ 	spi_phytium_set_subid(fts, sub_cmd);
+ 	*cp_data = data;
+ 	spi_phytium_show_msg(fts->msg);
++	reinit_completion(&fts->cmd_completion);
+ 	phytium_write_regfile(fts, SPI_REGFILE_AP2RV_INTR_STATE, 0x10);
+-	spi_phytium_check_result(fts);
++	return spi_phytium_check_result(fts);
+ }
+ EXPORT_SYMBOL_GPL(spi_phytium_set_cmd16);
+ 
+-void spi_phytium_set_cmd32(struct phytium_spi *fts, u16 sub_cmd,
++int spi_phytium_set_cmd32(struct phytium_spi *fts, u16 sub_cmd,
+ 		u32 data)
+ {
+ 	u32 *cp_data = (u32 *)&fts->msg->data[0];
+@@ -189,8 +192,9 @@
+ 	spi_phytium_set_subid(fts, sub_cmd);
+ 	*cp_data = data;
+ 	spi_phytium_show_msg(fts->msg);
++	reinit_completion(&fts->cmd_completion);
+ 	phytium_write_regfile(fts, SPI_REGFILE_AP2RV_INTR_STATE, 0x10);
+-	spi_phytium_check_result(fts);
++	return spi_phytium_check_result(fts);
+ }
+ EXPORT_SYMBOL_GPL(spi_phytium_set_cmd32);
+ 

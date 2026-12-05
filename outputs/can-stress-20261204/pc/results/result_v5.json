@@ -1,0 +1,39 @@
+{
+ "local_tx": {
+  "can0": {
+   "sent": 1800,
+   "late": 1
+  },
+  "can1": {
+   "sent": 1800,
+   "late": 2
+  }
+ },
+ "remote_rx_candump": {
+  "can0": 1801,
+  "can1": 1800
+ },
+ "car_tx_delta": {
+  "can0": 1800,
+  "can1": 1800
+ },
+ "adapter_pend_final": {
+  "can0": 1811,
+  "can1": 1811
+ },
+ "status_samples": [
+  {
+   "t": "16:07:21",
+   "can0": "tec=0 rec=0",
+   "can1": "tec=0 rec=0"
+  },
+  {
+   "t": "16:07:51",
+   "can0": "tec=0 rec=0",
+   "can1": "tec=0 rec=0"
+  }
+ ],
+ "errors": [],
+ "cangen_logs": "---",
+ "remote_state": "5: can0: <NOARP,UP,LOWER_UP,ECHO> mtu 16 qdisc pfifo_fast state UP mode DEFAULT group default qlen 10\n    can state ERROR-ACTIVE restart-ms 0 \n6: can1: <NOARP,UP,LOWER_UP,ECHO> mtu 16 qdisc pfifo_fast state UP mode DEFAULT group default qlen 10\n    can state ERROR-ACTIVE restart-ms 0 \nup 1 hour, 6 minutes"
+}

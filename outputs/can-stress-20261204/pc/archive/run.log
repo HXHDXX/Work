@@ -1,0 +1,46 @@
+[15:25:27] open CanalystDevice (both ch @250k)
+[15:25:27] device open OK
+[15:25:28] 车机遗留进程: Warning: Permanently added '192.168.1.30' (ED25519) to the list of known hosts.
+[15:25:28] phase A: wiring precheck, 20 frames/ch
+[15:25:44] precheck can0: 车机收到 20/20
+[15:25:44] precheck can1: 车机收到 20/20
+[15:25:44] precheck PASS, 接线/ACK 正常
+[15:25:45] cangen senders GO, local TX start
+[15:26:15] progress: rx0=66 rx1=66 can0={'status': 0, 'tec': 0, 'rec': 0} can1={'status': 0, 'tec': 0, 'rec': 0}
+[15:26:45] progress: rx0=66 rx1=66 can0={'status': 0, 'tec': 0, 'rec': 0} can1={'status': 0, 'tec': 0, 'rec': 0}
+[15:27:15] progress: rx0=66 rx1=66 can0={'status': 0, 'tec': 0, 'rec': 0} can1={'status': 0, 'tec': 0, 'rec': 0}
+[15:27:46] progress: rx0=66 rx1=66 can0={'status': 0, 'tec': 0, 'rec': 0} can1={'status': 0, 'tec': 0, 'rec': 0}
+[15:28:16] progress: rx0=66 rx1=66 can0={'status': 0, 'tec': 0, 'rec': 0} can1={'status': 0, 'tec': 0, 'rec': 0}
+[15:28:46] progress: rx0=66 rx1=66 can0={'status': 0, 'tec': 0, 'rec': 0} can1={'status': 0, 'tec': 0, 'rec': 0}
+[15:29:16] progress: rx0=66 rx1=66 can0={'status': 0, 'tec': 0, 'rec': 0} can1={'status': 0, 'tec': 0, 'rec': 0}
+[15:29:47] progress: rx0=66 rx1=66 can0={'status': 0, 'tec': 0, 'rec': 0} can1={'status': 0, 'tec': 0, 'rec': 0}
+[15:30:17] progress: rx0=66 rx1=66 can0={'status': 0, 'tec': 0, 'rec': 0} can1={'status': 0, 'tec': 0, 'rec': 0}
+[15:30:47] progress: rx0=66 rx1=66 can0={'status': 0, 'tec': 0, 'rec': 0} can1={'status': 0, 'tec': 0, 'rec': 0}
+[15:31:17] progress: rx0=77 rx1=77 can0={'status': 0, 'tec': 0, 'rec': 0} can1={'status': 0, 'tec': 0, 'rec': 0}
+[15:31:48] progress: rx0=77 rx1=77 can0={'status': 0, 'tec': 0, 'rec': 0} can1={'status': 0, 'tec': 0, 'rec': 0}
+[15:32:18] progress: rx0=77 rx1=77 can0={'status': 0, 'tec': 0, 'rec': 0} can1={'status': 0, 'tec': 0, 'rec': 0}
+[15:32:48] progress: rx0=77 rx1=77 can0={'status': 0, 'tec': 0, 'rec': 0} can1={'status': 0, 'tec': 0, 'rec': 0}
+[15:33:18] progress: rx0=77 rx1=77 can0={'status': 0, 'tec': 0, 'rec': 0} can1={'status': 0, 'tec': 0, 'rec': 0}
+[15:33:49] progress: rx0=77 rx1=77 can0={'status': 0, 'tec': 0, 'rec': 0} can1={'status': 0, 'tec': 0, 'rec': 0}
+[15:34:19] progress: rx0=77 rx1=77 can0={'status': 0, 'tec': 0, 'rec': 0} can1={'status': 0, 'tec': 0, 'rec': 0}
+[15:34:49] progress: rx0=77 rx1=77 can0={'status': 0, 'tec': 0, 'rec': 0} can1={'status': 0, 'tec': 0, 'rec': 0}
+[15:35:19] progress: rx0=77 rx1=77 can0={'status': 0, 'tec': 0, 'rec': 0} can1={'status': 0, 'tec': 0, 'rec': 0}
+[15:35:45] local TX done in 600.0s: {0: {'sent': 18000, 'late': 1}, 1: {'sent': 18000, 'late': 2}}
+[15:35:51] remote after-test:
+Warning: Permanently added '192.168.1.30' (ED25519) to the list of known hosts.
+Kylin V10 SP1
+5: can0: <NOARP,UP,LOWER_UP,ECHO> mtu 16 qdisc pfifo_fast state UP mode DEFAULT group default qlen 10
+    can state ERROR-ACTIVE restart-ms 0 
+6: can1: <NOARP,UP,LOWER_UP,ECHO> mtu 16 qdisc pfifo_fast state UP mode DEFAULT group default qlen 10
+    can state ERROR-ACTIVE restart-ms 0 
+    RX: bytes  packets  errors  dropped overrun mcast   
+    68504      8563     1       0       1       0       
+    TX: bytes  packets  errors  dropped carrier collsns 
+    917        162      1       1       0       0       
+    RX: bytes  packets  errors  dropped overrun mcast   
+    68504      8563     1       0       1       0       
+    TX: bytes  packets  errors  dropped carrier collsns 
+    893        162      0       0       0       0       
+up 34 minutes
+[15:35:51] RESULT local_tx={'can0': {'sent': 18000, 'late': 1}, 'can1': {'sent': 18000, 'late': 2}} remote_rx(本机->车机)={'can0': 8523, 'can1': 8523} local_rx(车机->本机)={'can0': 77, 'can1': 77}
+[15:35:51] device released

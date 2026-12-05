@@ -1,0 +1,14 @@
+[16:06:59] device open
+[16:07:02] cangen GO, local TX start
+[16:07:21] progress: pend0=593 pend1=593 {'t': '16:07:21', 'can0': 'tec=0 rec=0', 'can1': 'tec=0 rec=0'}
+[16:07:51] progress: pend0=1492 pend1=1491 {'t': '16:07:51', 'can0': 'tec=0 rec=0', 'can1': 'tec=0 rec=0'}
+[16:08:02] local TX done 60.0s: {0: {'sent': 1800, 'late': 1}, 1: {'sent': 1800, 'late': 2}}
+[16:08:10] RESULT candump(本机->车机)={'can0': 1801, 'can1': 1800} local_tx={'can0': {'sent': 1800, 'late': 1}, 'can1': {'sent': 1800, 'late': 2}}
+[16:08:10] RESULT car_tx_delta={'can0': 1800, 'can1': 1800} adapter_pend={'can0': 1811, 'can1': 1811}
+[16:08:10] RESULT cangen_logs=---
+[16:08:10] RESULT remote_state=5: can0: <NOARP,UP,LOWER_UP,ECHO> mtu 16 qdisc pfifo_fast state UP mode DEFAULT group default qlen 10
+    can state ERROR-ACTIVE restart-ms 0 
+6: can1: <NOARP,UP,LOWER_UP,ECHO> mtu 16 qdisc pfifo_fast state UP mode DEFAULT group default qlen 10
+    can state ERROR-ACTIVE restart-ms 0 
+up 1 hour, 6 minutes
+[16:08:10] device released
