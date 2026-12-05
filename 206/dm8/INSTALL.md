@@ -291,7 +291,7 @@ sudo env DM_HOME=/opt/dm8 DATA_PATH=/data/dm8 bash install_dm8_qt.sh
 
 > **客户需求对齐（2026-09-16）**：Python 以客户基准 **3.12.2** 编译，命令逐字对齐客户文档（`./configure --enable-optimizations --prefix=/usr/local` + `make -j$(nproc)` + `sudo make altinstall`；PGO 构建约 30~60 分钟）。基础工具 build-essential/gcc/g++/make/curl 设备已有，wget 已入 debs/。**CAN 调试助手：2026-09-16 曾裁定不装，2026-11-30 用户裁定反转——can-utils 经 apt 隧道纳入 provision P0（P6 总验复核 candump 在位）；PyCharm 已于 2026-11-13 补装（见下条）**。sqlite3 CLI 已入 debs/（universe 池，3.31.1；目标设备本就已安装）。
 
-> **Python 3.12 设为默认（2026-11-13，设备 kylin@192.168.1.20，sudo 密码 `qwer1234`）**：altinstall 装法不会产生 `python3` 命令，靠 `/usr/local/bin`（PATH 优先于 `/usr/bin`）补两条符号链接即可：
+> **Python 3.12 设为默认（2026-11-13，设备 kylin@192.168.1.20）**：altinstall 装法不会产生 `python3` 命令，靠 `/usr/local/bin`（PATH 优先于 `/usr/bin`）补两条符号链接即可：
 > `sudo ln -sf /usr/local/bin/python3.12 /usr/local/bin/python3 && sudo ln -sf /usr/local/bin/pip3.12 /usr/local/bin/pip3`
 > 交互 shell 默认 `python3`/`pip3` → 3.12.2；系统 `/usr/bin/python3`（3.8.10）与 `python`（2.7.18）**刻意不动**，防破坏麒麟系统工具。venv（`/home/kylin/venvs/phm`）与 systemd 服务用绝对路径，不受影响。
 

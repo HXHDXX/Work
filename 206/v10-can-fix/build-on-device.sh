@@ -35,7 +35,7 @@ if [ "${1:-}" = "verify" ]; then
     echo "[FAIL] dmesg 不可读（需 root）"; R=1
   fi
   for c in can0 can1; do
-    ip -d link show $c 2>/dev/null | grep -q ',UP,' && ip -d link show $c 2>/dev/null | grep -q 'bitrate 250000' && echo "[OK] $c UP@250000" || { echo "[FAIL] $c 非 UP@250000"; R=1; }
+    ip -d link show $c 2>/dev/null | grep -q ',UP,' && ip -d link show $c 2>/dev/null | grep -qw 'bitrate 250000' && echo "[OK] $c UP@250000" || { echo "[FAIL] $c 非 UP@250000"; R=1; }
     ip -d link show $c 2>/dev/null | grep -qw 'restart-ms 100' && echo "[OK] $c restart-ms 100" || { echo "[FAIL] $c restart-ms≠100"; R=1; }
   done
   [ "$R" = 0 ] && { echo "CANFIX-VERIFY-GREEN"; exit 0; } || exit 1

@@ -1,59 +1,66 @@
 # 30 车机内核日志取证（journalctl，仅内核消息，root 只读导出）
-# 导出时间: 2026-12-05 21:24:54  主机: kylin-pc  内核: 5.4.18-172-generic  日志起点: Fri 2026-12-04 13:32:25 C
+# 导出时间: 2026-12-05 21:48:13  主机: kylin-pc  内核: 5.4.18-172-generic  日志起点: Fri 2026-12-04 13:32:25 C
 # 分界: SPI 邮箱补丁三件装入 updates/ 后的首次开机 = 2026-12-05 17:12:13（该次开机起 verify 钉扎对表一致）
 # 本文件不含任何口令
 
-## 1. 补丁前后的内核消息计数
-补丁前(至 17:12:13): timed_out=9 bus_off=6 irq_blocked行=33 oops=0
-补丁后(17:12:13 起): timed_out=0 bus_off=0 irq_blocked行=0 oops=1
+## 1. 补丁前后的内核消息计数（口径与第 2 节时间线一致，可逐条复算）
+补丁前(至 17:12:13): timed_out=9 bus_off=6 任务阻塞行=33 (其中 CAN 中断线程=26, 其余为内核工作线程=7) oops=0
+补丁后(17:12:13 起): timed_out=0 bus_off=0 任务阻塞行=0 oops=1
 
-## 2. 事件时间线（SPI 控制器超时 / bus-off / 中核中断线程阻塞 / 内核 Oops）
-2026-12-04T15:27:58  INFO: task irq/104-spi-MCP:18844 blocked for more than 120 seconds.
-2026-12-04T15:27:58  INFO: task irq/105-spi-MCP:18848 blocked for more than 120 seconds.
-2026-12-04T15:29:59  INFO: task irq/104-spi-MCP:18844 blocked for more than 241 seconds.
-2026-12-04T15:29:59  INFO: task irq/105-spi-MCP:18848 blocked for more than 241 seconds.
-2026-12-04T15:31:04  spi_master spi0: SPI controller timed out
-2026-12-04T16:04:13  INFO: task irq/104-spi-MCP:18844 blocked for more than 120 seconds.
-2026-12-04T16:06:18  spi_master spi0: SPI controller timed out
-2026-12-05T11:39:00  INFO: task irq/104-spi-MCP:1516 blocked for more than 120 seconds.
-2026-12-05T11:39:00  INFO: task irq/105-spi-MCP:1598 blocked for more than 120 seconds.
-2026-12-05T11:41:01  INFO: task irq/104-spi-MCP:1516 blocked for more than 241 seconds.
-2026-12-05T11:41:01  INFO: task irq/105-spi-MCP:1598 blocked for more than 241 seconds.
-2026-12-05T11:41:09  spi_master spi0: SPI controller timed out
-2026-12-05T11:47:03  INFO: task irq/104-spi-MCP:1516 blocked for more than 120 seconds.
-2026-12-05T11:47:03  INFO: task irq/105-spi-MCP:1598 blocked for more than 120 seconds.
-2026-12-05T11:48:48  spi_master spi0: SPI controller timed out
-2026-12-05T11:50:24  mcp251x spi-MCP2515:00 can0: bus-off
-2026-12-05T12:01:09  INFO: task irq/105-spi-MCP:1598 blocked for more than 120 seconds.
-2026-12-05T12:03:10  INFO: task irq/105-spi-MCP:1598 blocked for more than 241 seconds.
-2026-12-05T12:04:05  spi_master spi0: SPI controller timed out
-2026-12-05T13:23:47  mcp251x spi-MCP2515:00 can0: bus-off
-2026-12-05T13:42:21  INFO: task irq/104-spi-MCP:1696 blocked for more than 120 seconds.
-2026-12-05T13:42:21  INFO: task irq/105-spi-MCP:1873 blocked for more than 120 seconds.
-2026-12-05T13:44:22  INFO: task irq/104-spi-MCP:1696 blocked for more than 241 seconds.
-2026-12-05T13:44:28  spi_master spi0: SPI controller timed out
-2026-12-05T14:04:30  INFO: task irq/104-spi-MCP:1696 blocked for more than 120 seconds.
-2026-12-05T14:17:14  mcp251x spi-MCP2515:00 can0: bus-off
-2026-12-05T14:19:12  mcp251x spi-MCP2515:01 can1: bus-off
-2026-12-05T14:22:40  mcp251x spi-MCP2515:01 can1: bus-off
-2026-12-05T14:35:45  INFO: task irq/104-spi-MCP:1790 blocked for more than 120 seconds.
-2026-12-05T14:35:45  INFO: task irq/105-spi-MCP:1853 blocked for more than 120 seconds.
-2026-12-05T14:37:02  spi_master spi0: SPI controller timed out
-2026-12-05T16:06:52  mcp251x spi-MCP2515:01 can1: bus-off
-2026-12-05T16:10:45  INFO: task irq/104-spi-MCP:22751 blocked for more than 120 seconds.
-2026-12-05T16:10:45  INFO: task irq/105-spi-MCP:22753 blocked for more than 120 seconds.
-2026-12-05T16:12:46  INFO: task irq/105-spi-MCP:22753 blocked for more than 241 seconds.
-2026-12-05T16:12:52  spi_master spi0: SPI controller timed out
-2026-12-05T16:45:51  INFO: task irq/104-spi-MCP:1618 blocked for more than 120 seconds.
-2026-12-05T16:45:51  INFO: task irq/105-spi-MCP:1715 blocked for more than 120 seconds.
-2026-12-05T16:47:52  INFO: task irq/104-spi-MCP:1618 blocked for more than 241 seconds.
-2026-12-05T16:47:52  INFO: task irq/105-spi-MCP:1715 blocked for more than 241 seconds.
-2026-12-05T16:48:32  spi_master spi0: SPI controller timed out
-2026-12-05T18:29:53  Internal error: Oops: 96000005 [#1] SMP
+## 2. 事件时间线（SPI 控制器超时 / bus-off / 任务阻塞 / 内核 Oops；全部内核消息，未节选）
+2026-12-04T15:27:58+0800 INFO: task kworker/4:1:228 blocked for more than 120 seconds.
+2026-12-04T15:27:58+0800 INFO: task kworker/5:3:561 blocked for more than 120 seconds.
+2026-12-04T15:27:58+0800 INFO: task irq/104-spi-MCP:18844 blocked for more than 120 seconds.
+2026-12-04T15:27:58+0800 INFO: task irq/105-spi-MCP:18848 blocked for more than 120 seconds.
+2026-12-04T15:29:59+0800 INFO: task kworker/4:1:228 blocked for more than 241 seconds.
+2026-12-04T15:29:59+0800 INFO: task kworker/5:3:561 blocked for more than 241 seconds.
+2026-12-04T15:29:59+0800 INFO: task irq/104-spi-MCP:18844 blocked for more than 241 seconds.
+2026-12-04T15:29:59+0800 INFO: task irq/105-spi-MCP:18848 blocked for more than 241 seconds.
+2026-12-04T15:31:04+0800 spi_master spi0: SPI controller timed out
+2026-12-04T16:04:13+0800 INFO: task irq/104-spi-MCP:18844 blocked for more than 120 seconds.
+2026-12-04T16:04:13+0800 INFO: task kworker/3:0:33750 blocked for more than 120 seconds.
+2026-12-04T16:06:18+0800 spi_master spi0: SPI controller timed out
+2026-12-05T11:39:00+0800 INFO: task irq/104-spi-MCP:1516 blocked for more than 120 seconds.
+2026-12-05T11:39:00+0800 INFO: task irq/105-spi-MCP:1598 blocked for more than 120 seconds.
+2026-12-05T11:41:01+0800 INFO: task irq/104-spi-MCP:1516 blocked for more than 241 seconds.
+2026-12-05T11:41:01+0800 INFO: task irq/105-spi-MCP:1598 blocked for more than 241 seconds.
+2026-12-05T11:41:09+0800 spi_master spi0: SPI controller timed out
+2026-12-05T11:47:03+0800 INFO: task irq/104-spi-MCP:1516 blocked for more than 120 seconds.
+2026-12-05T11:47:03+0800 INFO: task irq/105-spi-MCP:1598 blocked for more than 120 seconds.
+2026-12-05T11:48:48+0800 spi_master spi0: SPI controller timed out
+2026-12-05T11:50:24+0800 mcp251x spi-MCP2515:00 can0: bus-off
+2026-12-05T12:01:09+0800 INFO: task irq/105-spi-MCP:1598 blocked for more than 120 seconds.
+2026-12-05T12:03:10+0800 INFO: task irq/105-spi-MCP:1598 blocked for more than 241 seconds.
+2026-12-05T12:04:05+0800 spi_master spi0: SPI controller timed out
+2026-12-05T13:23:47+0800 mcp251x spi-MCP2515:00 can0: bus-off
+2026-12-05T13:42:21+0800 INFO: task irq/104-spi-MCP:1696 blocked for more than 120 seconds.
+2026-12-05T13:42:21+0800 INFO: task irq/105-spi-MCP:1873 blocked for more than 120 seconds.
+2026-12-05T13:44:22+0800 INFO: task irq/104-spi-MCP:1696 blocked for more than 241 seconds.
+2026-12-05T13:44:28+0800 spi_master spi0: SPI controller timed out
+2026-12-05T14:04:30+0800 INFO: task irq/104-spi-MCP:1696 blocked for more than 120 seconds.
+2026-12-05T14:17:14+0800 mcp251x spi-MCP2515:00 can0: bus-off
+2026-12-05T14:19:12+0800 mcp251x spi-MCP2515:01 can1: bus-off
+2026-12-05T14:22:40+0800 mcp251x spi-MCP2515:01 can1: bus-off
+2026-12-05T14:35:45+0800 INFO: task irq/104-spi-MCP:1790 blocked for more than 120 seconds.
+2026-12-05T14:35:45+0800 INFO: task irq/105-spi-MCP:1853 blocked for more than 120 seconds.
+2026-12-05T14:37:02+0800 spi_master spi0: SPI controller timed out
+2026-12-05T16:06:52+0800 mcp251x spi-MCP2515:01 can1: bus-off
+2026-12-05T16:10:45+0800 INFO: task kworker/3:2:22316 blocked for more than 120 seconds.
+2026-12-05T16:10:45+0800 INFO: task irq/104-spi-MCP:22751 blocked for more than 120 seconds.
+2026-12-05T16:10:45+0800 INFO: task irq/105-spi-MCP:22753 blocked for more than 120 seconds.
+2026-12-05T16:12:46+0800 INFO: task kworker/3:2:22316 blocked for more than 241 seconds.
+2026-12-05T16:12:46+0800 INFO: task irq/105-spi-MCP:22753 blocked for more than 241 seconds.
+2026-12-05T16:12:52+0800 spi_master spi0: SPI controller timed out
+2026-12-05T16:45:51+0800 INFO: task irq/104-spi-MCP:1618 blocked for more than 120 seconds.
+2026-12-05T16:45:51+0800 INFO: task irq/105-spi-MCP:1715 blocked for more than 120 seconds.
+2026-12-05T16:47:52+0800 INFO: task irq/104-spi-MCP:1618 blocked for more than 241 seconds.
+2026-12-05T16:47:52+0800 INFO: task irq/105-spi-MCP:1715 blocked for more than 241 seconds.
+2026-12-05T16:48:32+0800 spi_master spi0: SPI controller timed out
+2026-12-05T18:29:53+0800 Internal error: Oops: 96000005 [#1] SMP
 
 ## 3. 补丁后那一次 Oops 的归属（mcp251x 实验模块的 probe 空指针，与 SPI 补丁无关）
-2026-12-05T18:29:53+0800 kylin-pc kernel: Internal error: Oops: 96000005 [#1] SMP
-2026-12-05T18:29:53+0800 kylin-pc kernel: pc : mcp251x_can_probe+0x380/0x400 [mcp251x]
+2026-12-05T18:29:53+0800 Internal error: Oops: 96000005 [#1] SMP
+2026-12-05T18:29:53+0800 pc : mcp251x_can_probe+0x380/0x400 [mcp251x]
 
 ## 4. 装有 SPI 补丁的各次开机里的超时/阻塞类内核消息数（应全为 0）
 boot 6545fd1aeaf94050a10a3042b998f9ec: 0
@@ -64,20 +71,20 @@ boot 8eab7fc554974b449c157750a0e562e3: 0
 boot a832c65b47d14185b9c892976e19b7fd: 0
 
 ## 5. 开机空窗：修复前（2026-12-05 18:54 开机）接口就绪 vs 协议模块加载
-2026-12-05T18:54:41+0800 kylin-pc kernel: mcp251x spi-MCP2515:00 can0: MCP2515 successfully initialized.
-2026-12-05T18:54:41+0800 kylin-pc kernel: mcp251x spi-MCP2515:01 can1: MCP2515 successfully initialized.
-2026-12-05T18:54:42+0800 kylin-pc kernel: IPv6: ADDRCONF(NETDEV_CHANGE): can0: link becomes ready
-2026-12-05T18:54:42+0800 kylin-pc kernel: IPv6: ADDRCONF(NETDEV_CHANGE): can1: link becomes ready
-2026-12-05T18:57:41+0800 kylin-pc kernel: can: controller area network core (rev 20170425 abi 9)
+2026-12-05T18:54:41+0800 mcp251x spi-MCP2515:00 can0: MCP2515 successfully initialized.
+2026-12-05T18:54:41+0800 mcp251x spi-MCP2515:01 can1: MCP2515 successfully initialized.
+2026-12-05T18:54:42+0800 IPv6: ADDRCONF(NETDEV_CHANGE): can0: link becomes ready
+2026-12-05T18:54:42+0800 IPv6: ADDRCONF(NETDEV_CHANGE): can1: link becomes ready
+2026-12-05T18:57:41+0800 can: controller area network core (rev 20170425 abi 9)
+修复前那次开机的 rx_dropped 读数（6451 / 6159）为主会话于当日 20:5x–21:0x 多次只读采样所得，此后不再增长；该次开机已结束，计数无法复核。
 
 ## 6. 开机空窗：修复后（2026-12-05 21:09 开机，已装 /etc/modules-load.d/can.conf）
-2026-12-05T21:09:33+0800 kylin-pc kernel: can: controller area network core (rev 20170425 abi 9)
-2026-12-05T21:09:33+0800 kylin-pc kernel: mcp251x spi-MCP2515:00 can0: MCP2515 successfully initialized.
-2026-12-05T21:09:33+0800 kylin-pc kernel: mcp251x spi-MCP2515:01 can1: MCP2515 successfully initialized.
-2026-12-05T21:09:34+0800 kylin-pc kernel: IPv6: ADDRCONF(NETDEV_CHANGE): can0: link becomes ready
-2026-12-05T21:09:34+0800 kylin-pc kernel: IPv6: ADDRCONF(NETDEV_CHANGE): can1: link becomes ready
+2026-12-05T21:09:33+0800 can: controller area network core (rev 20170425 abi 9)
+2026-12-05T21:09:33+0800 mcp251x spi-MCP2515:00 can0: MCP2515 successfully initialized.
+2026-12-05T21:09:33+0800 mcp251x spi-MCP2515:01 can1: MCP2515 successfully initialized.
+2026-12-05T21:09:34+0800 IPv6: ADDRCONF(NETDEV_CHANGE): can0: link becomes ready
+2026-12-05T21:09:34+0800 IPv6: ADDRCONF(NETDEV_CHANGE): can1: link becomes ready
 修复后接收计数: can0 rx_packets=10 rx_dropped=0; can1 rx_packets=10 rx_dropped=0;
-修复前那次开机的 rx_dropped 读数（6451 / 6159）为主会话于当日 20:5x–21:0x 多次只读采样所得，此后不再增长；该次开机已结束，计数无法复核。
 
 ## 7. 内核 CAN 相关编译方式
 CONFIG_CAN=m

@@ -20,7 +20,6 @@
     ├── results/              # v4/v5/discrim 结果 JSON + 运行日志
     └── archive/              # v1-v3 失败迭代（调试记录：毒化/双bug 现场证据）
     car/evidence/             # 车机侧取证（candump 计数 + cangen 日志）
-    evidence/car-journal-20261205.txt   # 车机内核日志原始证据（journalctl 导出）
 
 ## 用法
 
