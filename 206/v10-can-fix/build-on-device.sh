@@ -18,10 +18,10 @@ WORK=/home/kylin/v10-can-fix
 KREL=$(uname -r)
 log() { echo "[$(date +%T)] $*"; }
 
-# 定案补丁版 srcversion 钉扎（2026-12-03 压测定案归档 ko-5.4.18-172/；2026-12-04 .30 复建同哈希。源码漂移→哈希必变→FAIL，重定案后才可更新）
+# 补丁版 srcversion 钉扎（2026-12-05 邮箱竞态修复后重定案，产物归档 ko-5.4.18-172/。源码漂移→哈希必变→FAIL，人工重定案后才可更新）
 EXP_V2=8B1C2450D1F00DA7E99DD7B; EXP_COMMON=959C131A282F5C1154358EF; EXP_PLAT=ED6923029FE240B732BBC4E
 
-# verify 子命令: 重启后确定性校验（不构建; 五项断言逐项 [OK]/[FAIL], 任一 FAIL 即非绿）
+# verify 子命令: 重启后确定性校验（不构建; 各项断言逐项 [OK]/[FAIL], 任一 FAIL 即非绿）
 if [ "${1:-}" = "verify" ]; then
   R=0
   P=$(modinfo -n spi_phytium_v2 2>/dev/null || echo "?")
@@ -36,7 +36,7 @@ if [ "${1:-}" = "verify" ]; then
   fi
   for c in can0 can1; do
     ip -d link show $c 2>/dev/null | grep -q ',UP,' && ip -d link show $c 2>/dev/null | grep -q 'bitrate 250000' && echo "[OK] $c UP@250000" || { echo "[FAIL] $c 非 UP@250000"; R=1; }
-    ip -d link show $c 2>/dev/null | grep -q 'restart-ms 100' && echo "[OK] $c restart-ms 100" || { echo "[FAIL] $c restart-ms≠100"; R=1; }
+    ip -d link show $c 2>/dev/null | grep -qw 'restart-ms 100' && echo "[OK] $c restart-ms 100" || { echo "[FAIL] $c restart-ms≠100"; R=1; }
   done
   [ "$R" = 0 ] && { echo "CANFIX-VERIFY-GREEN"; exit 0; } || exit 1
 fi
@@ -85,10 +85,10 @@ ls -la spi_phytium_v2.ko spi_phytium_common.ko spi_phytium_plat_v2.ko || { echo 
 # 4) 三件全装入 updates/ (同一构建产物, CRC 互相一致, 引导期优先于库存加载)
 SV=$(modinfo -F srcversion spi_phytium_v2.ko 2>/dev/null || echo "?")
 log "新模块 srcversion: $SV (库存=8D454006, 不同=预期; 相同=源码恰好与库存一致)"
-# 三件 srcversion 对表: 与 2026-12-03 定案钉扎逐一比对, 不等即拒装
-[ "$(modinfo -F srcversion spi_phytium_v2.ko 2>/dev/null)" = "$EXP_V2" ] || { echo "FAIL: spi_phytium_v2 srcversion≠定案钉扎（源码漂移——与 2026-12-03 定案不同源，人工重定案后更新钉扎常量）"; exit 1; }
-[ "$(modinfo -F srcversion spi_phytium_common.ko 2>/dev/null)" = "$EXP_COMMON" ] || { echo "FAIL: spi_phytium_common srcversion≠定案钉扎（源码漂移——与 2026-12-03 定案不同源，人工重定案后更新钉扎常量）"; exit 1; }
-[ "$(modinfo -F srcversion spi_phytium_plat_v2.ko 2>/dev/null)" = "$EXP_PLAT" ] || { echo "FAIL: spi_phytium_plat_v2 srcversion≠定案钉扎（源码漂移——与 2026-12-03 定案不同源，人工重定案后更新钉扎常量）"; exit 1; }
+# 三件 srcversion 对表: 与钉扎逐一比对, 不等即拒装
+[ "$(modinfo -F srcversion spi_phytium_v2.ko 2>/dev/null)" = "$EXP_V2" ] || { echo "FAIL: spi_phytium_v2 srcversion≠定案钉扎（源码漂移——与钉扎不同源，人工重定案后更新钉扎常量）"; exit 1; }
+[ "$(modinfo -F srcversion spi_phytium_common.ko 2>/dev/null)" = "$EXP_COMMON" ] || { echo "FAIL: spi_phytium_common srcversion≠定案钉扎（源码漂移——与钉扎不同源，人工重定案后更新钉扎常量）"; exit 1; }
+[ "$(modinfo -F srcversion spi_phytium_plat_v2.ko 2>/dev/null)" = "$EXP_PLAT" ] || { echo "FAIL: spi_phytium_plat_v2 srcversion≠定案钉扎（源码漂移——与钉扎不同源，人工重定案后更新钉扎常量）"; exit 1; }
 log "三件 srcversion 与定案钉扎一致"
 mkdir -p /lib/modules/$KREL/updates
 cp spi_phytium_v2.ko spi_phytium_common.ko spi_phytium_plat_v2.ko /lib/modules/$KREL/updates/

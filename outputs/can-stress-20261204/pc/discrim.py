@@ -3,6 +3,7 @@
 定位 30fps 双向压测丢帧根因: 适配器TX引擎 vs clear_rx_buffer 交互. """
 import ctypes
 import json
+import os
 import threading
 import time
 
@@ -11,7 +12,7 @@ from canalystii import CanalystDevice
 from canalystii.protocol import Message
 
 HOST = "kylin@192.168.1.30"
-PW = "cq1231@X"
+PW = os.environ.get("CAN_CAR_SSH_PW", "")  # 口令不落盘；车机已配密钥登录时可留空
 FPS = 30
 N = 1800  # 60s
 TX_ID = 0x456
@@ -37,7 +38,7 @@ def ssh_run(cmd, timeout=60):
         idx = child.expect([pexpect.EOF, "Permission denied"], timeout=timeout)
         if idx == 1:
             child.close()
-            raise RuntimeError("ssh auth failed")
+            raise RuntimeError("ssh 认证失败：车机要求口令登录时，请先 export CAN_CAR_SSH_PW")
     out = (child.before or "").strip()
     child.close()
     return out

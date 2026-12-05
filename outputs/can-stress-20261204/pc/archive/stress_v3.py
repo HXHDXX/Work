@@ -7,6 +7,7 @@ main : can0/can1 双向 18000/通道/方向 @30fps×600s
 """
 import ctypes
 import json
+import os
 import re
 import subprocess
 import threading
@@ -17,8 +18,8 @@ from canalystii import CanalystDevice
 from canalystii.protocol import Message, MessageStatusResponse
 
 HOST = "kylin@192.168.1.30"
-PW = "cq1231@X"
-SU_PW = "qwer1234"
+PW = os.environ.get("CAN_CAR_SSH_PW", "")  # 口令不落盘；车机已配密钥登录时可留空
+SU_PW = os.environ.get("CAN_CAR_SUDO_PW", "")  # 车机 sudo 口令，从环境变量读取
 FPS = 30
 N_FRAMES = 18000
 TX_ID = 0x456
@@ -45,7 +46,7 @@ def ssh_run(cmd, timeout=60):
         idx = child.expect([pexpect.EOF, "Permission denied"], timeout=timeout)
         if idx == 1:
             child.close()
-            raise RuntimeError("ssh auth failed")
+            raise RuntimeError("ssh 认证失败：车机要求口令登录时，请先 export CAN_CAR_SSH_PW")
     out = (child.before or "")
     child.close()
     return "\n".join(l for l in out.splitlines()

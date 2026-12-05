@@ -510,14 +510,14 @@ sudo bash provision_206.sh --reboot    # P2 装完内核直接重启（缺省停
 
 | 单元 | 作用 | 要点 |
 |---|---|---|
-| `can-setup.service` | 开机把 can0/can1 设 `bitrate 250000` 并 up（mcp251x 双口） | oneshot＋RemainAfterExit；**先 down 再设**——接口已 up 时改 bitrate 报 `Device or resource busy`（.20 判例），故 restart 幂等 |
+| `can-setup.service` | 开机把 can0/can1 设 `bitrate 250000 restart-ms 100` 并 up（mcp251x 双口；restart-ms 100 的自愈效果未实测，见 206/v10-can-fix/README.md） | oneshot＋RemainAfterExit；**先 down 再设**——接口已 up 时改 bitrate 报 `Device or resource busy`（.20 判例），故 restart 幂等 |
 | `phm.service` | `/home/kylin/venvs/phm/bin/python main.py`（cwd＝`/home/kylin/bushu/backend`，User=kylin） | `Requires=can-setup.service` 保证 CAN 先就绪；Restart=on-failure/5s |
 
 **安装**：`sudo mkdir -p /etc/modules-load.d && sudo cp modules-load.d/can.conf /etc/modules-load.d/ && sudo cp can-setup.service phm.service /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now can-setup.service phm.service`
 
 **验证**：`systemctl is-active can-setup phm`（双 active）｜`ip -d link show can0`/`can1`（state UP＋bitrate 250000）｜`journalctl -u phm -n 20`（DM 库连接＋CAN 每秒写总线）。.30 实机验讫（2026-11-24 19:43）。
 
-> **开机空窗修复（2026-12-05 .30 实测）**：内核 `CONFIG_CAN=m`，`can.ko` 要等第一个 CAN 套接字打开才加载，接口就绪到那之间的帧全部丢弃（`ip -s link` 的 dropped 计数；实测开机后 3 分钟空窗丢 6451/6159 帧）。`modules-load.d/can.conf` 让 `can_raw`（依赖 `can`）随 `systemd-modules-load.service` 开机加载，`can-setup.service` 已 `After=systemd-modules-load.service`。验证：`journalctl -k -b 0 | grep 'controller area network core'` 的时间不晚于 `can0: MCP2515 successfully initialized`；外部有流量时 `ip -s link show can0` 的 dropped 不再随开机累加。
+> **开机空窗修复（2026-12-05 .30 实测）**：内核 `CONFIG_CAN=m`，`can.ko` 要等第一个 CAN 套接字打开才加载，接口就绪到那之间的帧全部丢弃（`ip -s link` 的 dropped 计数；实测开机后 3 分钟空窗丢 6451/6159 帧）。`modules-load.d/can.conf` 让 `can_raw`（依赖 `can`）随 `systemd-modules-load.service` 开机加载，`can-setup.service` 已 `After=systemd-modules-load.service`。验证：`journalctl -k -b 0 | grep 'controller area network core'` 的时间不晚于 `can0: MCP2515 successfully initialized`；外部有流量时 `ip -s link show can0` 的 dropped 不再随开机累加。原始内核日志见 `outputs/can-driver-patch-20261205/evidence/car-journal-20261205.txt`；其中丢弃帧数 6451/6159 是当时的读数，原始输出未归档。
 
 > **⚠️ CAN 拉起触发 spi_phytium_v2 内核 Oops（2026-11-26 判例，缺陷报告已提交飞腾工单渠道）**：.30 实机 CAN 拉起＋总线流量会在 16~30 秒内触发 `spi_phytium_v2` 内核 Oops（错误码 96000005，故障点 `spi_phyt_transfer_one+0x1b8`，调用栈 mcp251x `spi_write`→`spi_sync`→`spi_phytium_v2`）；后果＝CAN 发送永久 ENOBUFS＋触碰 CAN/SPI 关闭路径的进程 D 状态 SIGKILL 杀不死＋关机拖死。修复确认前 can-setup.service/phm.service 维持「手动安装、不默认启用」；新机启用 CAN 前先试探：`ip link set can0 up type can bitrate 250000`，观察 dmesg 30 秒无 Oops 再启用。
 
@@ -533,7 +533,7 @@ sudo bash provision_206.sh --reboot    # P2 装完内核直接重启（缺省停
 - `patch_transfer_one.py`——模式匹配补丁器（三种条件变体全覆盖，0 匹配时 FAIL 防静默）
 - `spi_phytium_v2.c`——openKylin linux-6.6-next 树源码（已随套件摆渡；设备离线不可达 gitee）
 - `build-on-device.sh`——车机一键构建（gcc/5.4 headers 由 kit dm8/debs 提供）
-- `spi-canstat-test.c`——spidev 最小传输诊断工具（隔离验证用）
+- `spi-canstat-test.c`——spidev 最小传输诊断工具（仅限未装补丁驱动的隔离环境；⚠️ 装了补丁驱动的车机不要绑定 spidev 运行：spidev 不在 modalias 守卫范围，可能内核 Oops）
 
 **部署时序**：provision 全绿（PROVISION-ALL-GREEN）之后执行：
 

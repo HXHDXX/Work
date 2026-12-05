@@ -7,6 +7,6 @@
         ④ check_result 等待超时 300000ms → 200ms(快速失败)
         ⑤ set_cmd8/16/32 返回 int; set_cs 失败置 cs_error, transfer_one 入口 -EIO 中止(防发错芯片)
 - srcversion 钉扎: v2=8B1C2450D1F00DA7E99DD7B common=959C131A282F5C1154358EF plat=ED6923029FE240B732BBC4E
-- 验收: 单向 1ms×8B×300s=300000/300000(原~173k冻结), 双向5ms×2B=12000/12000×2零bus-off, SPI timed out 0次, wire 312000发=312000收
+- 验收: 帧计数为 2026-12-05 终端现场输出, 未归档(见 outputs/can-driver-patch-20261205/README.md); 内核日志证据见 outputs/can-driver-patch-20261205/evidence/car-journal-20261205.txt (补丁前 SPI 超时 9 次/bus-off 6 次, 补丁后各次开机均为 0)
 - 安装: cp *.ko /lib/modules/$(uname -r)/updates/ && depmod -a && reboot
 - 回滚: 用 backup/ 内 2026-12-03 版 ko 覆盖回 updates/ 后重启

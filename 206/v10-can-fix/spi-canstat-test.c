@@ -1,3 +1,8 @@
+/* 警告：仅限未装补丁驱动的隔离环境使用。
+ * 在补丁版 spi_phytium_v2 下不要绑定 spidev 运行本工具：spidev 的 modalias 不含 "MCP2515"，
+ * 不在 modalias 守卫范围，transfer_one 会把 spidev 私有数据误当 spi_mem 解引用（未定义行为，可能内核 Oops）。
+ */
+
 #include <stdio.h>
 #include <fcntl.h>
 #include <unistd.h>
