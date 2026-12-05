@@ -1,0 +1,58 @@
+工作日报 2026-12-05（周六）
+================================================
+【今日概览】共 49 次提交，涉及 5 仓：
+主线：.dotfiles(16)、agents-agora(9)、carkeyboard-KylinV10(9)、OSMDataCompiler(8)、Work(7)
+- 今日工作：206/DM8 CAN 稳定性收口日——飞腾 SPI mailbox 竞态驱动补丁（reinit_completion 前移＋超时 300s→200ms＋CS 失败守卫）经 .30 压测 300000/300000 帧零丢失并入 206 provisioning，restart-ms=100 bus-off 自愈、DM8 CAN 协议模块开机加载闭合开机后丢帧窗口，晚间两轮口令清洗与证据自洽；OSMDataCompiler 双线推进——toolbox-postgres 按需启用开关（pg-on/pg-off 热加载＋新机自举级联）与 poisql 检索域五键→20 键＋地址组装＋无名无地址剔除＋建树孤儿过滤（admin 等式 33035 达成）；车载键盘物理键选词方案 A（引擎游标高亮＋Up/Down 开合候选板）5 提交落 main、候选板性能 4 提交在 feat 分支；agents-agora F250–F253 编排链收敛；CANalyst-II 分析仪 udev 规则落地普通用户可用。
+- 整体进度：Work 7 提交全推双远端（origin/ff tip 均 e040955 21:56，压测 300k/300k＋重启 verify CANFIX-VERIFY-GREEN＋200/200 回环在案）；OSMDataCompiler 8 提交全落 master 推 origin（tip 5531647 16:40，本地全链 99 passed）、ff 远端滞后 20 提交；carkeyboard 9 提交——昨报 feat 17 提交已线性并入 main，今日 main 5 提交推 origin（tip 8fea929 13:19）＋feat/ukui-qt-frontend 候选板性能 4 提交推 origin 未并 main（tip e9c1a69 14:13）；agents-agora 9 提交（自研 5＋agorad 门端 4）落 main 与 origin 同步（tip 681557a）；.dotfiles 16 提交全落本地（夜间 groom/judge 2＋practice 1＋capture 11＋confirm 2，本地领先 origin 91 未推）。
+- 风险阻塞：issue#507 回放面板 4 提交悬空——ag-182685 工作树与任务分支已清、无任何引用包含、HXNativeApp master（tip 仍昨日 30cc7f91）未并，提交尚在对象库 GC 前可救，昨报「明日重点」首条当日零推进；CANalyst-II 仿制件 RX 收帧路径不可用（6 个 IN 端点 bulk read 全超时，只能发不能收），双通道并发复测受限；192.168.1.100 服务端 sshd 周期性崩溃（机器活着、22/2222 瞬时 refused 实证、IP 冲突已排除）——本仓 git origin 同机，SSH 进不去只能控制台查根因；30 车机 CuteCom 未装成（apt 被半安装 dev 包锁死，22:04 实查机器上无 cutecom）；Work CAN 线第 3 轮复审 22:00 仍在推进、终态未落档。
+- 明日重点：issue#507 悬空提交裁决（恢复合入或确认弃置）；Work CAN 线第 3 轮复审终态落档＋DM8 开机加载重启长测；192.168.1.100 sshd 控制台根因排查（journalctl -u ssh＋Restart=always 兜底）；carkeyboard feat 4 提交终闸与并 main 评估；30 车机 CuteCom deb 直装收尾。
+------------------------------------------------
+【工作详录】
+一、206/DM8 CAN 稳定性修复与证据链收口（Work 7 commits | 已完成——全推双远端；第三轮复审在途）
+- 目标：飞腾 SPI mailbox 竞态根因修复驱动补丁并入 206 provisioning、bus-off 自愈、开机后丢帧窗口闭合、证据文档自洽与口令清洗
+- 当日进展：
+  · b65f83a 驱动补丁（v2/common/plat_v2 重建、srcversion 钉扎更新）：reinit_completion 前移 mailbox doorbell poke（5 处）消快速完成擦除竞态、超时 300s→200ms、set_cmd* 返回 int、CS 失败置 cs_error 中止报文（-EIO 防误写他片）；.30 实证单向 1ms×8B×300s=300000/300000 帧（原 ~173k 冻结）、双向 5ms 干净、零 SPI 超时零 bus-off；含压测脚本、证据与回滚原始源
+  · 4631863/ae2067a 修复进 206 CAN provisioning：can-setup.service 设 restart-ms=100（bus-off 100ms 自愈替代重启修复）、verify 断言移入每通道循环（原只查 can1 循环残值，现 can0/can1 双查）；.30 重启后 verify 全 OK＋CANFIX-VERIFY-GREEN＋200/200 回环帧干净；aeeaab7 清误跟踪 pycache
+  · 04a0c11 DM8 CAN 协议模块开机加载闭合开机后丢帧窗口（ag-dc971e，can.conf 同步进 206 包）
+  · baaf846/e040955 口令清洗＋206/outputs 文档与录得证据对齐＋归档日志证据自洽（ag-1ccd0d/ag-4b57ab 评审修复两轮）
+  · 评审弧线：A/B/C 三分册独立评审（意图符合性/崩溃风险/安全，21:00–21:05）→8 项复审（21:43）→第 3 轮复审 6 项修复＋查新（22:00，截至发报仍在推进）
+- 当前结果：7 提交全推双远端（origin/ff 均 e040955）；压测 30 万帧零丢失、重启 verify 全绿在案
+- 产出依据：Work git log＋commit body；复审会话 A/B/C 册＋8 项复审＋第 3 轮复审（含 HEAD e040955 短哈希第 8 位笔误核实）
+- 遗留与下一步：第 3 轮复审终态落档；DM8 开机加载重启长测实证
+二、OSMDataCompiler：toolbox-postgres 按需启用与 poisql 检索域扩展（8 commits | 已完成——全落 master 推 origin；ff 远端滞后 20 提交）
+- 目标：MCP postgres 容器按需启停降噪；POI 检索域从 5 键扩到 20 键并补地址检索与收录判据
+- 当日进展：
+  · toolbox-postgres 线：4f5de48 enabled 默认 false＋pg-on/pg-off 热加载命令（ag-c20be3，评审轮 2/3＋终闸三分册）；f1c7bf0 启动配方实证修正——pg-on/pg-off 直跑 npx 缓存二进制＋knowledge 页按需启停条目＋systemd 条目 superseded（ag-78c1fd）；c5fbaf4 verify 门 A3b 小写 superseded 锚补全；c0df125 pg-on 新机器自举级联——npx -y 安装 fallback＋postgis 前置检查（ag-c78c1b）；6e6f975 评审环 R1 修复——拓扑节指针限定容器三行、3c 先重找再兜底、3a 补 mkdir -p
+  · poisql 线：5168e7d 建树孤儿过滤＋flag 打分 v1——无多边形 pending rel 不入树（剔 166 深层街道/镇村死叶＋中巴边界 L3 伪省根，豁免 slot1 省根/臺灣类 L2/带码 rel）；wikidata/wikipedia 在场→flag 2 否则 1；admin_node==admin_boundary==33035 等式锚达成（33,202→33,035）、top-156 占位态消除（8,443 全 flag2）；全量 94 passed（ag-ef3ae5）
+  · e8409b1 POI_KEYS 五键→20 键（historic/leisure/railway/aeroway/man_made/waterway/natural/highway/place 等，值域白名单排线状河道与非 bus_stop 道路）＋地址组装（addr:full＞street+号＞place+号，省市标签不拼）＋收录判据合流（name 或 address 非空，无名无地址不入库）＋EXTRACT_STATS 增 dropped_no_id/scan_no_id/flag2/kept_by_key；测试 14 项全绿、本地全链 99 passed；全国重编译 admin 33035 等式保持、top-156 8,443→122,474（==flag2 对拍）；北京 7 包重打对账（剔 14,325 全无名无地址、新增 60,324 全新键）、FTS address MATCH '路' 428 命中（ag-7611f9）；5531647 verify 门 'place' 证据 token 注释补单引号形态（纯注释 2 行，597k 裁定出处落码）
+- 当前结果：8 提交全落 master 推 origin（tip 5531647）；两条任务线评审环（R1/R2＋零共享验证）全绿
+- 产出依据：OSMDataCompiler git log＋commit body（含 ag-ef3ae5/ag-7611f9 任务号与测试计数）
+- 遗留与下一步：ff 远端同步（当前滞后 origin 20 提交）
+三、车载键盘物理键选词与候选板性能（carkeyboard-KylinV10 9 commits | 进行中——main 5 提交已推 origin，feat 分支 4 提交未并）
+- 目标：物理键盘方向键拼音候选导航（方案 A）＋触摸选词交互收尾＋候选板大数据量性能
+- 当日进展：
+  · 触摸选词线：4f9d4c1 候选板开合＋转发点击选词（press 落子 release 提交，ag-cb369f）；60b0cdb endKeyRoute 后隐藏候选板、跳过隐藏 chip 提交；aad82d7 候选路由按压位移 >25px 取消防拖拽误选（ag-6eeca7）
+  · 物理键导航方案 A（ag-a9fb84，交互会话「物理键盘拼音选词」驱动）：5a65301 引擎游标高亮＋Up/Down 开合候选板——PanelService 增 candidateCursor/boardExpanded Q_PROPERTY＋SetCandidateBoard D-Bus 方法、preedit-clear 收敛进 service 单一所有者、cardaemon PreInputMethod KeyEvent watcher 过滤物理 Down/Up（CARDAEMON_BOARD_TOGGLE）；pinyin.conf Prev/NextCandidate 键位（Shift+Tab/Tab/←/→ 整表替换保留原默认）；8fea929 评审环 r1——裸键守卫（修饰组合保持原义）、isRelease 跳过防 D-Bus 双发、XDG_CONFIG_HOME seed 刷新、selfcheck 18 ck 锚
+  · 候选板性能线（feat/ukui-qt-frontend，未并 main）：513b532 死补丁残留退役＋按压高亮恢复＋路由日志时间戳（ag-a4b01f）；ae4ec42 GridView 按需创建修开合卡顿（ag-964553）；9474fde 回 Flow 布局＋批量按需 chip＋长候选截断修复（ag-e972c4）；e9c1a69 board reset 前取消活动 fling 使 contentY 稳定（评审 round-2）
+- 当前结果：昨报 feat 17 提交已线性并入 main；今日 main 5 提交推 origin（tip 8fea929）＋feat 4 提交推 origin 未并 main（tip e9c1a69）；ff 远端滞后
+- 产出依据：carkeyboard git log（main＋feat/ukui-qt-frontend 双引用）＋commit body；selfcheck 18 ck 锚
+- 遗留与下一步：feat 4 提交终闸与并 main 评估；真机长测
+四、agents-agora 编排链收敛（9 commits | 已完成——F250–F253 全落地，main 与 origin 同步）
+- 目标：dispatcher 编排链（briefing/orch/设计文档/测试基础设施）四需求收口
+- 当日进展：f5e173d F250 briefing——终态任务 escalation 不入行动区、machine sheets 只计 machine-bound tids、_TID_RE 收紧 ag-[0-9a-f]{6}（242 个真实账本文件全匹配）＋4 命名测试；bdd9c92 append-only 知识文件 union merge driver（log.md 并集合并防冲突丢失）；823a183 F251 设计文档与实现对齐（§5.2–§5.13 十一处标注「实现后修订」）＋dispatcher-orch-cli 知识模块归档（机制/架构决策/六失败经验/运维注记）＋F251 条目；0f624ef F252 orch 仓库解析 ledger 兜底（cwd 双 miss 回退账本 project_dirs：单候选胜出、多候选报全表、陈旧如实上报）＋orch new 日期不双写；f722129 F253 WikiStub serve_forever 线程关闭＋泄漏守卫（shutdown→server_close→join(5) 幂等、11 处 cleanup 换 addCleanup、5s 退出＋2s 空闲 CPU 守卫；全套 42:02→约 9 分钟预期）；agorad 门端 reqs 索引终态 regen 4 笔（F224）
+- 当前结果：9 提交（自研 5＋agorad 门端 4）全落 main 与 origin 同步（tip 681557a）；F250–F253 均带 Req: trailer
+- 产出依据：agents-agora git log＋commit body；F250/F252/F253 独立终审会话
+- 遗留与下一步：无（当日线收口）
+五、其他（.dotfiles 16 commits | 已完成——记忆系统例行动转）
+- 夜间 groom/judge 报告 2（02:22/02:29，agent-experience）＋practice round BUDGET_EXHAUSTED 1（04:15）＋经验记忆 capture 11＋confirm 2（09:07 四草稿确认、10:23 单条用户裁定确认）
+- 本地领先 origin 91 提交未推（例行 capture 累积）
+------------------------------------------------
+【会话调研工作（未提交）】
+- CANalyst-II 分析仪接入——硬件在线（04d8:0053 Artery AT32 兼容件），udev 规则 99-canalyst.rules 落地后普通用户可直接开设备；已知限：RX 收帧不可用、USB 独占（双通道须单 CanalystDevice 对象）（产出位置：会话 ses_dc0794963ffeP2VDpAjWsRNs8i）
+- CAN 250kbps 最大帧率测算——8 字节标准帧理论 2252 fps、最坏填充 ~1850 fps，保守设计取 ~1500 fps（bus load ≤70–80%）；有效带宽 ~96kbps 不适合多媒体，需 CAN FD 或以太网（产出位置：会话 ses_dbb1e3e6affed6fLcBAcS0FVye）
+- 192.168.1.100 SSH 频断诊断——服务端 sshd 周期性崩溃（机器活着、Web/Gitea/FTP 全开、22 与 2222 瞬时 refused、ARP 三次探测稳定排除 IP 冲突、VMware 虚机）；修复须物理控制台 journalctl -u ssh 查根因＋Restart=always 兜底（产出位置：会话 ses_dbb17dfdeffeaoMXjeyMAOlNNC）
+- 30 车机串口助手——根因 qtbase5-private-dev 半安装（iU）锁死 apt（上次装 qtcreator 残留），绕行路径 apt-get download deb→dpkg 直装运行库；22:04 实查机器上 cutecom 未装、半安装态已清零，安装未落地（产出位置：会话 ses_dbb379f18ffe7SmlcwzChqBZVI）
+- HXNativeApp 引入 HXPOISearch 插件摸底——部署链三触点已就位、第 4 触点 buildPluginsPath DSL 未接（.so 会部署但不被加载）、插件面必须注入 HX_POI_DATA_PATH 环境变量（缺失即 create 失败，不能照抄 HXGuidance 裸路径模式）（产出位置：会话 ses_dc10a7a18ffemUet5T5JrEskk1）
+- OSM 发布数据目录结构确认——dist/{region}-map-data 双域（mvt 瓦片/字体/样式＋routing Valhalla 四件），hxmap:// 的 @mapdir@ 部署期替换、GJB 数据源三样式差异；权威文档 docs/agents/knowledge/modules/tiles-package.md（产出位置：会话 ses_dc169dd38ffesMJPIthAczdqZi）
+================================================
+数据来源：五仓 git log（--since/--until 日期窗；carkeyboard 含 --all 引用扫描后按 hash 去重：main 5＋feat/ukui-qt-frontend 4）、commit body、opencode 会话库 session_v2/session_part 直查（当日 56 会话）
